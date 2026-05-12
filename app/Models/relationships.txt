@@ -1,0 +1,198 @@
+class FiveYearPlan extends Model
+{
+    use HasFactory;
+
+    protected $table = 'mst_five_year_plan';
+    protected $primaryKey = 'five_year_plan_id';
+    public $timestamps = true; // Keep it if you're using timestamps
+
+    protected $fillable = [
+        'five_year_plan_name',
+        'start_date',
+        'end_date',
+        'remarks',
+        'created_by',
+        'created_on',
+        'modified_by',
+        'modified_on'
+    ];
+
+    public function objectives(){
+        return $this->hasMany(Objectives::class, 'five_year_plan');
+    }
+}
+
+
+
+class Objectives extends Model
+{
+    use HasFactory;
+
+    protected $fillable = ['five_year_plan','objective','objective_desc','created_by','modified_by','modified_on'];
+
+    public function keyResults(){
+        return $this->hasMany(Keyresult::class, 'objective_id');
+    }
+    
+
+    public function fiveyearplan(){
+        return $this->belongsTo(FiveYearPlan::class, 'five_year_plan');
+    }
+}
+
+
+
+class Keyresult extends Model
+{
+    use HasFactory;
+
+    protected $fillable = ['five_year_plan','objective_id','key_result','key_result_desc','created_by','modified_by','modified_on','responsible_department'];
+
+    public function kpis(){
+        return $this->hasMany(Kpi::class);
+    }
+
+    public function fiveyearplan(){
+        return $this->belongsTo(FiveYearPlan::class, 'five_year_plan');
+    }
+    public function objective(){
+        return $this->belongsTo(Objectives::class, 'objective_id');
+    }
+}
+class Kpi extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'five_year_plan',
+        'objective_id',
+        'keyresult_id',
+        'kpi',
+        'kpi_desc',
+        'weightage',
+        'baseline',
+        'baseline_year',
+        'target',
+        'target_year',
+        'data_source',
+        'kpi_created_by',
+        'kpi_modified_by',
+        'kpi_modified_on'
+    ];
+
+    protected $with = ['objective','keyresult'];
+
+    public function fiveyearplan(){
+        return $this->belongsTo(FiveYearPlan::class, 'five_year_plan');
+    }
+
+    public function objective(){
+        return $this->belongsTo(Objectives::class, 'objective_id');
+    }
+    
+    public function keyresult(){
+        return $this->belongsTo(Keyresult::class);
+    }
+
+    public function strategyUpdate(){
+        return $this->hasMany(StrategyUpdate::class);
+    }
+}
+class StrategyObjectiveHistory extends Model
+{
+    use HasFactory;
+
+    protected $table = 'tbl_strategy_objectives_history';
+    protected $primaryKey = 'strategy_objectives_history_id';
+    public $timestamps = false;
+
+    protected $fillable = [
+        'stategy_objectives_id',
+        'five_year_plan_id',
+        'objective',
+        'objective_description',
+        'strategy_objective_created_by',
+        'strategy_objective_created_on',
+        'created_by',
+        'created_on'
+    ];
+}
+class StrategyKeyResultHistory extends Model
+{
+    protected $table = 'tbl_strategy_key_results_history';
+    protected $primaryKey = 'strategy_key_results_history_id';
+    public $timestamps = false;
+
+    protected $fillable = [
+        'strategy_key_results_id',
+        'stategy_objectives_id',
+        'five_year_plan_id',
+        'key_result',
+        'key_result_description',
+        'strategy_keyresult_created_by',
+        'strategy_keyres_created_on',
+        'created_by',
+        'created_on'
+    ];
+}
+class StrategyUpdate extends Model
+{
+    use HasFactory;
+
+    protected $table = 'tbl_strategy_update';
+    protected $primaryKey = 'strategic_kpi_update_id';
+    protected $fillable = [
+        'kpi_id',
+        'achieved_value',
+        'achieved_status',
+        'update_remarks',
+        'updated_by',
+        'updated_on',
+    ];
+
+    // Relationships
+    public function kpi()
+    {
+        return $this->belongsTo(Kpi::class, 'kpi_id');
+    }
+
+    public function status()
+    {
+        return $this->belongsTo(AchieveStatus::class, 'achieved_status');
+    }
+
+    public function updatedBy()
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
+
+  
+}
+class StrategyReview extends Model
+{
+    use HasFactory;
+
+    protected $table = 'tbl_strategy_review';
+    protected $primaryKey = 'strategy_review_id';
+    protected $fillable = [
+        'review_strategy_type',
+        'kpi_id',
+        'review_quarter',
+        'review_half_year',
+        'review_year',
+        'review_status',
+        'updated_by',
+        'updated_on',
+    ];
+
+    // Relationships
+    public function kpi()
+    {
+        return $this->belongsTo(Kpi::class, 'kpi_id');
+    }
+
+    public function updatedBy()
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
+}

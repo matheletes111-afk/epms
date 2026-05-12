@@ -1,0 +1,19 @@
+1. if Half yearly then no quarter 
+2. if yearly then no quarter no half year in review page
+3. if remove then remarks will show, achieved value, 
+4. if revise then full change input fields
+
+
+5. label of key result will be object in performance plan   
+
+14-04-25
+1. review_status column update e.g submitted, approved, rejected
+2.user creation as per department, designation, division
+3.on click on review button take departmentid and divisionid and search in performance objective table and then related keyresult and kpis
+
+28-04
+1. add caliberation and justification column in performance_review_details table
+
+
+14-05
+1. permission option in roles
