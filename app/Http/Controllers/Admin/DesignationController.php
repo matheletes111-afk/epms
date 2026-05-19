@@ -82,10 +82,15 @@ class DesignationController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Designation $designation)
+    public function toggleStatus(Designation $designation)
     {
-        $designation->delete();
+        $designation->update([
+            'is_active' => !$designation->is_active,
+            'updated_by' => auth()->id(),
+            'updated_on' => now(),
+        ]);
+
         return redirect()->route('designations.index')
-            ->with('success', 'Designation deleted successfully.');
+            ->with('success', 'Designation status updated successfully.');
     }
 }

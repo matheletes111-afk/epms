@@ -18,21 +18,74 @@ class PerformanceDashboardController extends Controller
 {
     // PerformanceDashboardController.php
 
+    private function ensureDefaultFilters(Request $request)
+    {
+        if (!$request->filled('planId')) {
+            // Find "13th Five Year Plan" specifically
+            $defaultPlan = FiveYearPlan::where('five_year_plan_name', 'like', '%13th%')
+                ->first();
+
+            // Fallback to the latest plan if "13th" is not found
+            if (!$defaultPlan) {
+                $defaultPlan = FiveYearPlan::orderBy('start_date', 'desc')->first();
+            }
+
+            if ($defaultPlan) {
+                $request->merge(['planId' => (string)$defaultPlan->five_year_plan_id]);
+
+                if (!$request->filled('fiscalYearId')) {
+                    // Find "2025-2026" under that plan
+                    $defaultFy = DB::table('mst_fiscal_year')
+                        ->where('five_year_plan_id', $defaultPlan->five_year_plan_id)
+                        ->where('fiscal_year', 'like', '%2025-2026%')
+                        ->first();
+
+                    // Fallback to the first available fiscal year under that plan if "2025-2026" is not found
+                    if (!$defaultFy) {
+                        $defaultFy = DB::table('mst_fiscal_year')
+                            ->where('five_year_plan_id', $defaultPlan->five_year_plan_id)
+                            ->orderBy('start_date', 'asc')
+                            ->first();
+                    }
+
+                    if ($defaultFy) {
+                        $request->merge(['fiscalYearId' => (string)$defaultFy->fiscal_year_id]);
+                    }
+                }
+            }
+        } elseif (!$request->filled('fiscalYearId')) {
+            // If planId is present but fiscalYearId is missing, let's also try to default to "2025-2026" if it exists under this plan
+            $defaultFy = DB::table('mst_fiscal_year')
+                ->where('five_year_plan_id', $request->planId)
+                ->where('fiscal_year', 'like', '%2025-2026%')
+                ->first();
+
+            if (!$defaultFy) {
+                $defaultFy = DB::table('mst_fiscal_year')
+                    ->where('five_year_plan_id', $request->planId)
+                    ->orderBy('start_date', 'asc')
+                    ->first();
+            }
+
+            if ($defaultFy) {
+                $request->merge(['fiscalYearId' => (string)$defaultFy->fiscal_year_id]);
+            }
+        }
+    }
+
     public function index(Request $request)
     {
+        $this->ensureDefaultFilters($request);
         $filterOptions = $this->getFilterOptions($request);
 
-        // Only fetch data if at least one filter is selected
-        $data = [];
-        if ($request->anyFilled(['planId', 'fiscalYearId', 'departmentId', 'divisionId'])) {
-            $data = $this->getTabData($request->input('tab', 'objectives'), $request);
-        }
+        $tab = $request->input('tab', 'objectives');
+        $data = $this->getTabData($tab, $request);
 
         return Inertia::render('Admin/PerformanceKpis/PlanDashboard', array_merge($filterOptions, [
-            'tab' => $request->input('tab', 'objectives'),
-            'data' => $data,
+            'tab' => $tab,
+            Str::plural($tab) => $data,
             'filters' => $request->only(['planId', 'fiscalYearId', 'departmentId', 'divisionId']),
-            'hasFilters' => $request->anyFilled(['planId', 'fiscalYearId', 'departmentId', 'divisionId'])
+            'hasFilters' => true
         ]));
     }
 
@@ -85,13 +138,15 @@ class PerformanceDashboardController extends Controller
     // Shared methods
     protected function renderTabView(string $tab, Request $request)
     {
+        $this->ensureDefaultFilters($request);
         $filterOptions = $this->getFilterOptions($request);
         $data = $this->getTabData($tab, $request);
 
         return Inertia::render('Admin/PerformanceKpis/PlanDashboard', array_merge($filterOptions, [
             'tab' => $tab,
             Str::plural($tab) => $data,
-            'filters' => $request->only(['planId', 'fiscalYearId', 'departmentId', 'divisionId'])
+            'filters' => $request->only(['planId', 'fiscalYearId', 'departmentId', 'divisionId']),
+            'hasFilters' => true
         ]));
     }
 

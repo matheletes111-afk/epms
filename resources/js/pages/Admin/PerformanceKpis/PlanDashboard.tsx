@@ -1,12 +1,15 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Head, Link, usePage, router } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Plus, Pencil, Trash, Loader2, Eye, X } from 'lucide-react';
+import { Plus, Pencil, Trash, Loader2, Eye, X, MoreVertical } from 'lucide-react';
 import axios from 'axios';
 
-
+interface MenuItemDef {
+    label: string;
+    onClick: () => void;
+}
 
 interface TableProps {
     columns: string[];
@@ -14,7 +17,8 @@ interface TableProps {
     onEdit?: (id: number) => void;
     onDelete?: (id: number) => void;
     isLoading?: boolean;
-    maxWords?: number; // Changed from maxLength to maxWords
+    maxWords?: number;
+    rowMenuItems?: (row: Record<string, any>) => MenuItemDef[];
 }
 
 const Table: React.FC<TableProps> = ({
@@ -23,22 +27,20 @@ const Table: React.FC<TableProps> = ({
     onEdit,
     onDelete,
     isLoading,
-    maxWords = 20 // Default to 50 words
+    maxWords = 20,
+    rowMenuItems,
 }) => {
-    const [selectedCell, setSelectedCell] = useState<{ content: string, columnName: string } | null>(null);
+    const [selectedCell, setSelectedCell] = useState<{ content: string; columnName: string } | null>(null);
     const [showModal, setShowModal] = useState(false);
+    const [openMenuRowIndex, setOpenMenuRowIndex] = useState<number | null>(null);
 
-    // Function to truncate by words instead of characters
     const truncateByWords = (text: string, wordLimit: number) => {
         if (typeof text !== 'string') return text;
-
         const words = text.trim().split(/\s+/);
         if (words.length <= wordLimit) return text;
-
         return words.slice(0, wordLimit).join(' ') + '...';
     };
 
-    // Count words in text
     const countWords = (text: string) => {
         if (typeof text !== 'string') return 0;
         return text.trim().split(/\s+/).length;
@@ -49,8 +51,18 @@ const Table: React.FC<TableProps> = ({
         setShowModal(true);
     };
 
+    const hasActions = onEdit || onDelete || rowMenuItems;
+
     return (
         <>
+            {/* Backdrop to close dropdown */}
+            {openMenuRowIndex !== null && (
+                <div
+                    className="fixed inset-0 z-10"
+                    onClick={() => setOpenMenuRowIndex(null)}
+                />
+            )}
+
             <div className="overflow-x-auto border rounded-lg">
                 <table className="min-w-full text-sm text-left">
                     <thead className="bg-gray-100">
@@ -58,13 +70,13 @@ const Table: React.FC<TableProps> = ({
                             {columns.map((col) => (
                                 <th key={col} className="px-4 py-2 font-semibold border-b">{col}</th>
                             ))}
-                            {(onEdit || onDelete) && <th className="px-4 py-2 font-semibold border-b">Actions</th>}
+                            {hasActions && <th className="px-4 py-2 font-semibold border-b">Actions</th>}
                         </tr>
                     </thead>
                     <tbody>
                         {isLoading ? (
                             <tr>
-                                <td colSpan={columns.length + ((onEdit || onDelete) ? 1 : 0)} className="px-4 py-6 text-center">
+                                <td colSpan={columns.length + (hasActions ? 1 : 0)} className="px-4 py-6 text-center">
                                     <div className="flex justify-center">
                                         <Loader2 className="w-6 h-6 animate-spin" />
                                     </div>
@@ -73,7 +85,7 @@ const Table: React.FC<TableProps> = ({
                         ) : rows.length > 0 ? (
                             rows.map((row, rowIndex) => (
                                 <tr key={rowIndex} className="border-b hover:bg-gray-50">
-                                    {columns.map((col, colIndex) => {
+                                    {columns.map((col) => {
                                         const cellValue = row[col] ?? '-';
                                         const wordCount = typeof cellValue === 'string' ? countWords(cellValue) : 0;
                                         const shouldTruncate = wordCount > maxWords;
@@ -99,9 +111,9 @@ const Table: React.FC<TableProps> = ({
                                             </td>
                                         );
                                     })}
-                                    {(onEdit || onDelete) && (
+                                    {hasActions && (
                                         <td className="px-4 py-2">
-                                            <div className="flex gap-2">
+                                            <div className="flex gap-2 items-center">
                                                 {onEdit && (
                                                     <Button variant="ghost" size="sm" onClick={() => onEdit(row.id)}>
                                                         <Pencil className="w-4 h-4" />
@@ -112,6 +124,38 @@ const Table: React.FC<TableProps> = ({
                                                         <Trash className="w-4 h-4" />
                                                     </Button>
                                                 )}
+                                                {rowMenuItems && (
+                                                    <div className="relative z-20">
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="sm"
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                setOpenMenuRowIndex(openMenuRowIndex === rowIndex ? null : rowIndex);
+                                                            }}
+                                                            title="More options"
+                                                        >
+                                                            <MoreVertical className="w-4 h-4" />
+                                                        </Button>
+                                                        {openMenuRowIndex === rowIndex && (
+                                                            <div className="absolute right-0 z-20 mt-1 bg-white border rounded-md shadow-lg min-w-[160px]">
+                                                                {rowMenuItems(row).map((item, i) => (
+                                                                    <button
+                                                                        key={i}
+                                                                        className="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100 transition-colors"
+                                                                        onClick={(e) => {
+                                                                            e.stopPropagation();
+                                                                            item.onClick();
+                                                                            setOpenMenuRowIndex(null);
+                                                                        }}
+                                                                    >
+                                                                        {item.label}
+                                                                    </button>
+                                                                ))}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                )}
                                             </div>
                                         </td>
                                     )}
@@ -119,7 +163,7 @@ const Table: React.FC<TableProps> = ({
                             ))
                         ) : (
                             <tr>
-                                <td colSpan={columns.length + ((onEdit || onDelete) ? 1 : 0)} className="px-4 py-6 text-center text-gray-500">
+                                <td colSpan={columns.length + (hasActions ? 1 : 0)} className="px-4 py-6 text-center text-gray-500">
                                     No records found
                                 </td>
                             </tr>
@@ -128,10 +172,10 @@ const Table: React.FC<TableProps> = ({
                 </table>
             </div>
 
-            {/* Modal Popup */}
+            {/* Full content modal */}
             {showModal && selectedCell && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4 animate-fade-in">
-                    <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[80vh] overflow-hidden animate-slide-in">
+                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+                    <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[80vh] overflow-hidden">
                         <div className="flex justify-between items-center p-4 border-b">
                             <h3 className="text-lg font-semibold">Full Content: {selectedCell.columnName}</h3>
                             <button
@@ -151,34 +195,14 @@ const Table: React.FC<TableProps> = ({
                             </div>
                         </div>
                         <div className="p-4 border-t flex justify-end">
-                            <Button onClick={() => setShowModal(false)}>
-                                Close
-                            </Button>
+                            <Button onClick={() => setShowModal(false)}>Close</Button>
                         </div>
                     </div>
                 </div>
             )}
-
-            <style jsx>{`
-                @keyframes fadeIn {
-                    from { opacity: 0; }
-                    to { opacity: 1; }
-                }
-                @keyframes slideIn {
-                    from { transform: translateY(-20px); opacity: 0; }
-                    to { transform: translateY(0); opacity: 1; }
-                }
-                .animate-fade-in {
-                    animation: fadeIn 0.3s ease-out;
-                }
-                .animate-slide-in {
-                    animation: slideIn 0.3s ease-out;
-                }
-            `}</style>
         </>
     );
 };
-
 
 
 interface FilterOptions {
@@ -200,7 +224,6 @@ export default function PlanDashboard() {
         filters: initialFilters = {},
         fiveYearPlans = [],
         departments = [],
-        divisions = [],
         hasFilters = false
     } = props;
 
@@ -232,27 +255,22 @@ export default function PlanDashboard() {
                 setDivisionsData([]);
                 return;
             }
-
             setIsLoadingDivisions(true);
             try {
                 const response = await axios.get(route('divisions.by-department', {
                     departmentId: filters.departmentId
                 }));
-
                 if (response.data.success) {
                     setDivisionsData(response.data.data);
                 } else {
-                    console.error('Error fetching divisions:', response.data.message);
                     setDivisionsData([]);
                 }
-            } catch (error) {
-                console.error('Error fetching divisions:', error);
+            } catch {
                 setDivisionsData([]);
             } finally {
                 setIsLoadingDivisions(false);
             }
         };
-
         fetchDivisions();
     }, [filters.departmentId]);
 
@@ -263,32 +281,28 @@ export default function PlanDashboard() {
                 setFinancialYears([]);
                 return;
             }
-
             setIsLoadingYears(true);
             try {
                 const response = await axios.get(route('financial-years.by-plan', {
                     planId: filters.planId
                 }));
                 setFinancialYears(response.data.data);
-            } catch (error) {
-                console.error('Error fetching financial years:', error);
+            } catch {
                 setFinancialYears([]);
             } finally {
                 setIsLoadingYears(false);
             }
         };
-
         fetchFinancialYears();
     }, [filters.planId]);
 
-    // Fetch objectives when filters change (for keyresults and kpis tabs)
+    // Fetch objectives for keyresults/kpis filter dropdowns
     useEffect(() => {
         const fetchObjectives = async () => {
             if (!filters.planId && !filters.departmentId && !filters.divisionId) {
                 setFilteredObjectives([]);
                 return;
             }
-
             setIsLoadingObjectives(true);
             try {
                 const params = {
@@ -296,11 +310,9 @@ export default function PlanDashboard() {
                     departmentId: filters.departmentId,
                     divisionId: filters.divisionId
                 };
-
                 const response = await axios.get(route('objectives.data.filtered'), { params });
                 setFilteredObjectives(response.data.data || []);
-            } catch (error) {
-                console.error('Error fetching objectives:', error);
+            } catch {
                 setFilteredObjectives([]);
             } finally {
                 setIsLoadingObjectives(false);
@@ -312,24 +324,20 @@ export default function PlanDashboard() {
         }
     }, [filters.planId, filters.departmentId, filters.divisionId, activeTab]);
 
-    // Fetch key results when objective changes (for kpis tab)
+    // Fetch key results when objectiveId changes (for kpis tab filter)
     useEffect(() => {
         const fetchKeyResults = async () => {
             if (!filters.objectiveId) {
                 setFilteredKeyResults([]);
                 return;
             }
-
             setIsLoadingKeyResults(true);
             try {
                 const response = await axios.get(route('key-results.data.by-objective', {
                     objectiveId: filters.objectiveId
                 }));
-                console.log('Key Results:', response.data);
-
                 setFilteredKeyResults(response.data.data || []);
-            } catch (error) {
-                console.error('Error fetching key results:', error);
+            } catch {
                 setFilteredKeyResults([]);
             } finally {
                 setIsLoadingKeyResults(false);
@@ -341,51 +349,74 @@ export default function PlanDashboard() {
         }
     }, [filters.objectiveId, activeTab]);
 
-    // Reset dependent filters when parent filters change
-    useEffect(() => {
-        if (filters.departmentId) {
-            setFilters(prev => ({ ...prev, divisionId: '' }));
-        }
-    }, [filters.departmentId]);
+    // Load data via Inertia
+    const loadData = (currentFilters: FilterOptions, tab: string) => {
+        setIsLoading(true);
+        router.get(route(`performance.dashboard.${tab}.index`), currentFilters, {
+            preserveState: true,
+            replace: true,
+            onFinish: () => setIsLoading(false),
+        });
+    };
 
-    useEffect(() => {
-        if (filters.planId) {
-            setFilters(prev => ({ ...prev, fiscalYearId: '' }));
-        }
-    }, [filters.planId]);
+    // Handle individual filter changes (auto-applies)
+    const handleFilterChange = (name: string, value: string) => {
+        const newFilters = { ...filters, [name]: value };
 
-    useEffect(() => {
-        if (filters.planId || filters.departmentId || filters.divisionId) {
-            setFilters(prev => ({ ...prev, objectiveId: '' }));
+        if (name === 'planId') {
+            newFilters.fiscalYearId = '';
+            newFilters.objectiveId = '';
+            newFilters.keyResultId = '';
+        } else if (name === 'departmentId') {
+            newFilters.divisionId = '';
+            newFilters.objectiveId = '';
+            newFilters.keyResultId = '';
+        } else if (name === 'divisionId') {
+            newFilters.objectiveId = '';
+            newFilters.keyResultId = '';
+        } else if (name === 'objectiveId') {
+            newFilters.keyResultId = '';
         }
-    }, [filters.planId, filters.departmentId, filters.divisionId]);
 
-    useEffect(() => {
-        if (filters.objectiveId) {
-            setFilters(prev => ({ ...prev, keyResultId: '' }));
-        }
-    }, [filters.objectiveId]);
-
-    // Apply filters handler
-    const applyFilters = () => {
+        setFilters(newFilters);
         setFiltersApplied(true);
-        loadData(filters, activeTab);
+        loadData(newFilters, activeTab);
+    };
+
+    // Navigate to Key Results tab filtered by a specific objective
+    const handleViewKeyResults = (objectiveId: string | number) => {
+        const newFilters = { ...filters, objectiveId: String(objectiveId), keyResultId: '' };
+        setFilters(newFilters);
+        setActiveTab('keyresults');
+        setFiltersApplied(true);
+        loadData(newFilters, 'keyresults');
+    };
+
+    // Navigate to KPIs tab filtered by a specific key result (and its parent objective)
+    const handleViewKpis = (objectiveId: string | number, keyResultId: string | number) => {
+        const newFilters = { ...filters, objectiveId: String(objectiveId), keyResultId: String(keyResultId) };
+        setFilters(newFilters);
+        setActiveTab('kpis');
+        setFiltersApplied(true);
+        loadData(newFilters, 'kpis');
     };
 
     // Reset all filters
     const resetFilters = () => {
-        setFilters({
+        const clearedFilters = {
             planId: '',
             fiscalYearId: '',
             departmentId: '',
             divisionId: '',
             objectiveId: '',
             keyResultId: ''
-        });
+        };
+        setFilters(clearedFilters);
         setFinancialYears([]);
         setFilteredObjectives([]);
         setFilteredKeyResults([]);
-        setFiltersApplied(false);
+        setFiltersApplied(true);
+        loadData(clearedFilters, activeTab);
     };
 
     // Handle tab changes
@@ -396,70 +427,80 @@ export default function PlanDashboard() {
         }
     };
 
-    // Load data with current filters
-    const loadData = (currentFilters: FilterOptions, tab: string) => {
-        setIsLoading(true);
-        router.get(route(`performance.dashboard.${tab}.index`), currentFilters, {
-            preserveState: true,
-            replace: true,
-            onFinish: () => setIsLoading(false),
-        });
-    };
-
     // Table configurations
-    console.log(121223);
-    console.log(objectives);
-    
-    
-    const tableConfig = {
+    const objectivesRows = objectives.map((obj: any) => ({
+        id: obj.performance_objective_id,
+        Objective: obj.strategy_key_result?.key_result || '-',
+        Department: obj.department?.department_name || '-',
+        Division: obj.division?.division_name || '-',
+        Status: obj.review_status || '-',
+    }));
+
+    const keyresultsRows = keyresults.map((kr: any) => ({
+        id: kr.performance_key_results_id,
+        _objectiveId: kr.performance_objective?.performance_objective_id,
+        'Key Result': kr.key_result,
+        Description: kr.key_result_description || '-',
+        Objective: kr.performance_objective?.objective_description || '-',
+        'Financial Year': kr.financialYear?.fiscal_year || '-',
+        Status: kr.review_status || '-',
+    }));
+
+    const kpisRows = kpis.map((kpi: any) => ({
+        id: kpi.performance_kpis_id,
+        KPI: kpi.key_performance_indicator,
+        Description: kpi.kpi_description || '-',
+        Weightage: kpi.kpi_weightage || '-',
+        BaseLine: kpi.base_line_value || '-',
+        'Target Value': kpi.target_value || '-',
+        Outstanding: kpi.trend_value_outstanding || '-',
+        'Very Good': kpi.trend_value_very_good || '-',
+        Good: kpi.trend_value_good || '-',
+        Fair: kpi.trend_value_fair || '-',
+        Status: kpi.review_status || '-',
+    }));
+
+    const tableConfig: Record<string, {
+        columns: string[];
+        rows: Record<string, any>[];
+        createRoute: string;
+        editRoute: string;
+        deleteType: string;
+        rowMenuItems?: (row: Record<string, any>) => MenuItemDef[];
+    }> = {
         objectives: {
-            columns: ['Objective', 'Description', 'Department', 'Division', 'Status'],
-            rows: objectives.map(obj => ({
-                id: obj.performance_objective_id,
-                Objective: obj.strategy_key_result.key_result,
-                Description: obj.objective_description || '-',
-                Department: obj.department?.department_name || '-',
-                Division: obj.division?.division_name || '-',
-                Status: obj.review_status || '-'
-            })),
+            columns: ['Objective', 'Department', 'Division', 'Status'],
+            rows: objectivesRows,
             createRoute: 'performance-objectives.create',
             editRoute: 'performance-objectives.edit',
             deleteType: 'objectives',
+            rowMenuItems: (row) => [
+                {
+                    label: 'View Key Results',
+                    onClick: () => handleViewKeyResults(row.id),
+                },
+            ],
         },
         keyresults: {
             columns: ['Key Result', 'Description', 'Objective', 'Financial Year', 'Status'],
-            rows: keyresults.map(kr => ({
-                id: kr.performance_key_results_id,
-                'Key Result': kr.key_result,
-                Description: kr.key_result_description || '-',
-                Objective: kr.performance_objective?.objective_description || '-',
-                'Financial Year': kr.financialYear?.fiscal_year || '-',
-                Status: kr.review_status || '-'
-            })),
+            rows: keyresultsRows,
             createRoute: 'performance-keyresults.create',
             editRoute: 'performance-keyresults.edit',
             deleteType: 'keyresults',
+            rowMenuItems: (row) => [
+                {
+                    label: 'View KPIs',
+                    onClick: () => handleViewKpis(row._objectiveId, row.id),
+                },
+            ],
         },
         kpis: {
-            columns: ['KPI', 'Description', 'Weightage', 'Target', 'BaseLine', 'Target Value', 'Outstanding', 'Very Good', 'Good', 'Fair', 'Status'],
-            rows: kpis.map(kpi => ({
-                id: kpi.performance_kpis_id,
-                KPI: kpi.key_performance_indicator,
-                Description: kpi.kpi_description || '-',
-                Weightage: kpi.kpi_weightage || '-',
-                Target: kpi.target_value || '-',
-                'BaseLine': kpi.base_line_value || '-',
-                'Target Value': kpi.target_value || '-',
-                'Outstanding': kpi.trend_value_outstanding || '-',
-                'Very Good': kpi.trend_value_very_good || '-',
-                'Good': kpi.trend_value_good || '-',
-                'Fair': kpi.trend_value_fair || '-',
-                Status: kpi.review_status || '-'
-            })),
+            columns: ['KPI', 'Description', 'Weightage', 'BaseLine', 'Target Value', 'Outstanding', 'Very Good', 'Good', 'Fair', 'Status'],
+            rows: kpisRows,
             createRoute: 'performance-kpis.create',
             editRoute: 'performance-kpis.edit',
             deleteType: 'kpis',
-        }
+        },
     };
 
     const handleDelete = async (id: number) => {
@@ -467,8 +508,8 @@ export default function PlanDashboard() {
         try {
             setIsLoading(true);
             await router.delete(route(`performance-${tableConfig[activeTab].deleteType}.destroy`, id));
-        } catch (error) {
-            console.error('Error deleting item:', error);
+        } catch {
+            // error handled by Inertia
         } finally {
             setIsLoading(false);
         }
@@ -478,160 +519,126 @@ export default function PlanDashboard() {
         <AppLayout>
             <Head title="Performance Plan Dashboard" />
             <div className="p-4 space-y-4">
-                {/* Filters Section */}
+                {/* Filters */}
                 <div className="p-4 bg-white rounded-lg shadow space-y-4">
                     <h2 className="text-lg font-semibold">Filter Data</h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                        {/* Plan Filter */}
+                        {/* Five-Year Plan */}
                         <div>
                             <Label>Five-Year Plan</Label>
                             <select
                                 value={filters.planId}
-                                onChange={(e) => setFilters({ ...filters, planId: e.target.value })}
+                                onChange={(e) => handleFilterChange('planId', e.target.value)}
                                 disabled={isLoading}
-                                className="w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                className="w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                             >
                                 <option value="">Select Plan</option>
-                                {fiveYearPlans.map((plan) => (
-                                    <option key={plan.id} value={plan.id}>
-                                        {plan.name}
-                                    </option>
+                                {fiveYearPlans.map((plan: any) => (
+                                    <option key={plan.id} value={plan.id}>{plan.name}</option>
                                 ))}
                             </select>
                         </div>
 
-                        {/* Financial Year Filter */}
+                        {/* Financial Year */}
                         <div>
                             <Label>Financial Year</Label>
                             <select
                                 value={filters.fiscalYearId}
-                                onChange={(e) => setFilters({ ...filters, fiscalYearId: e.target.value })}
+                                onChange={(e) => handleFilterChange('fiscalYearId', e.target.value)}
                                 disabled={!filters.planId || isLoadingYears || isLoading}
-                                className="w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                className="w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                             >
                                 <option value="">Select Year</option>
-                                {financialYears.map((year) => (
+                                {financialYears.map((year: any) => (
                                     <option key={year.fiscal_year_id} value={year.fiscal_year_id}>
                                         {year.fiscal_year}
                                     </option>
                                 ))}
                             </select>
-                            {isLoadingYears && (
-                                <div className="absolute inset-y-0 right-0 flex items-center pr-3">
-                                    <Loader2 className="w-4 h-4 animate-spin" />
-                                </div>
-                            )}
                         </div>
 
-                        {/* Department Filter */}
+                        {/* Department */}
                         <div>
                             <Label>Department</Label>
                             <select
                                 value={filters.departmentId}
-                                onChange={(e) => setFilters({ ...filters, departmentId: e.target.value })}
+                                onChange={(e) => handleFilterChange('departmentId', e.target.value)}
                                 disabled={isLoading}
-                                className="w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                className="w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                             >
                                 <option value="">Select Department</option>
-                                {departments.map((dept) => (
-                                    <option key={dept.id} value={dept.id}>
-                                        {dept.name}
-                                    </option>
+                                {departments.map((dept: any) => (
+                                    <option key={dept.id} value={dept.id}>{dept.name}</option>
                                 ))}
                             </select>
                         </div>
 
-                        {/* Division Filter */}
+                        {/* Division */}
                         <div>
                             <Label>Division</Label>
                             <select
                                 value={filters.divisionId}
-                                onChange={(e) => setFilters({ ...filters, divisionId: e.target.value })}
+                                onChange={(e) => handleFilterChange('divisionId', e.target.value)}
                                 disabled={!filters.departmentId || isLoadingDivisions || isLoading}
-                                className="w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                className="w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                             >
                                 <option value="">Select Division</option>
-                                {divisionsData.map((division) => (
+                                {divisionsData.map((division: any) => (
                                     <option key={division.division_id} value={division.division_id}>
                                         {division.division_name}
                                     </option>
                                 ))}
                             </select>
-                            {isLoadingDivisions && (
-                                <div className="absolute inset-y-0 right-0 flex items-center pr-3">
-                                    <Loader2 className="w-4 h-4 animate-spin" />
-                                </div>
-                            )}
                         </div>
 
-                        {/* Objective Filter (for keyresults and kpis tabs) */}
+                        {/* Objective filter (keyresults / kpis tabs) */}
                         {(activeTab === 'keyresults' || activeTab === 'kpis') && (
                             <div>
                                 <Label>Objective</Label>
                                 <select
                                     value={filters.objectiveId}
-                                    onChange={(e) => setFilters({ ...filters, objectiveId: e.target.value })}
+                                    onChange={(e) => handleFilterChange('objectiveId', e.target.value)}
                                     disabled={isLoadingObjectives || isLoading}
-                                    className="w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                    className="w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                                 >
                                     <option value="">Select Objective</option>
-                                    {filteredObjectives.map((objective) => (
+                                    {filteredObjectives.map((objective: any) => (
                                         <option key={objective.performance_objective_id} value={objective.performance_objective_id}>
-                                            {objective.objective_description}
+                                            {objective.objective_description || 'Objective #' + objective.performance_objective_id}
                                         </option>
                                     ))}
                                 </select>
-                                {isLoadingObjectives && (
-                                    <div className="absolute inset-y-0 right-0 flex items-center pr-3">
-                                        <Loader2 className="w-4 h-4 animate-spin" />
-                                    </div>
-                                )}
                             </div>
                         )}
 
-                        {/* Key Result Filter (for kpis tab) */}
+                        {/* Key Result filter (kpis tab) */}
                         {activeTab === 'kpis' && (
                             <div>
                                 <Label>Key Result</Label>
                                 <select
                                     value={filters.keyResultId}
-                                    onChange={(e) => setFilters({ ...filters, keyResultId: e.target.value })}
+                                    onChange={(e) => handleFilterChange('keyResultId', e.target.value)}
                                     disabled={!filters.objectiveId || isLoadingKeyResults || isLoading}
-                                    className="w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                    className="w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                                 >
                                     <option value="">Select Key Result</option>
-                                    {filteredKeyResults.map((keyResult) => (
-                                        <option key={keyResult.performance_key_results_id} value={keyResult.performance_key_results_id}>
-                                            {keyResult.key_result}
+                                    {filteredKeyResults.map((kr: any) => (
+                                        <option key={kr.performance_key_results_id} value={kr.performance_key_results_id}>
+                                            {kr.key_result}
                                         </option>
                                     ))}
                                 </select>
-                                {isLoadingKeyResults && (
-                                    <div className="absolute inset-y-0 right-0 flex items-center pr-3">
-                                        <Loader2 className="w-4 h-4 animate-spin" />
-                                    </div>
-                                )}
                             </div>
                         )}
                     </div>
-                    <div className="flex justify-end space-x-2">
-                        <Button
-                            variant="outline"
-                            onClick={resetFilters}
-                            disabled={isLoading}
-                        >
+
+                    <div className="flex justify-end">
+                        <Button variant="outline" onClick={resetFilters} disabled={isLoading}>
                             Reset
-                        </Button>
-                        <Button
-                            onClick={applyFilters}
-                            disabled={isLoading}
-                        >
-                            {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Apply Filters'}
                         </Button>
                     </div>
                 </div>
 
-                {/* Only show data section when filters are applied */}
                 {filtersApplied && (
                     <>
                         {/* Tabs */}
@@ -641,16 +648,18 @@ export default function PlanDashboard() {
                                     key={tab}
                                     onClick={() => handleTabChange(tab)}
                                     disabled={isLoading}
-                                    className={`px-6 py-3 font-medium ${activeTab === tab
-                                        ? 'border-b-2 border-blue-600 text-blue-600'
-                                        : 'text-gray-500 hover:text-gray-700'} ${isLoading ? 'opacity-50' : ''}`}
+                                    className={`px-6 py-3 font-medium ${
+                                        activeTab === tab
+                                            ? 'border-b-2 border-blue-600 text-blue-600'
+                                            : 'text-gray-500 hover:text-gray-700'
+                                    } ${isLoading ? 'opacity-50' : ''}`}
                                 >
                                     {tab.charAt(0).toUpperCase() + tab.slice(1)}
                                 </button>
                             ))}
                         </div>
 
-                        {/* Table */}
+                        {/* Table section */}
                         <div className="p-4 bg-white rounded-lg shadow">
                             <div className="flex justify-between items-center mb-4">
                                 <h2 className="text-lg font-semibold">
@@ -663,19 +672,23 @@ export default function PlanDashboard() {
                                 </Link>
                             </div>
 
-                            {/* Display selected objective and key result when filtered */}
+                            {/* Active filter info */}
                             {(filters.objectiveId || filters.keyResultId) && (
-                                <div className="mb-4 p-3 bg-blue-50 rounded-md border border-blue-200 space-y-2">
+                                <div className="mb-4 p-3 bg-blue-50 rounded-md border border-blue-200 space-y-1 text-sm">
                                     {filters.objectiveId && (
                                         <div>
                                             <span className="font-medium">Selected Objective: </span>
-                                            {filteredObjectives.find((obj: any) => obj.performance_objective_id == filters.objectiveId)?.objective_description || "N/A"}
+                                            {filteredObjectives.find((obj: any) =>
+                                                obj.performance_objective_id == filters.objectiveId
+                                            )?.objective_description || 'Objective #' + filters.objectiveId}
                                         </div>
                                     )}
                                     {filters.keyResultId && (
                                         <div>
                                             <span className="font-medium">Selected Key Result: </span>
-                                            {filteredKeyResults.find((kr: any) => kr.performance_key_results_id == filters.keyResultId)?.key_result || "N/A"}
+                                            {filteredKeyResults.find((kr: any) =>
+                                                kr.performance_key_results_id == filters.keyResultId
+                                            )?.key_result || 'N/A'}
                                         </div>
                                     )}
                                 </div>
@@ -687,6 +700,7 @@ export default function PlanDashboard() {
                                 onEdit={(id) => router.visit(route(tableConfig[activeTab].editRoute, id))}
                                 onDelete={handleDelete}
                                 isLoading={isLoading}
+                                rowMenuItems={tableConfig[activeTab].rowMenuItems}
                             />
                         </div>
                     </>

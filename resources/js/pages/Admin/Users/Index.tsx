@@ -1,8 +1,7 @@
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link } from '@inertiajs/react';
 import { type BreadcrumbItem } from '@/types';
-import { Pencil, Trash, Plus } from 'lucide-react';
-import { router } from '@inertiajs/react';
+import { Pencil, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -19,6 +18,7 @@ interface User {
     role?: { role_name: string };
     designation?: { designation_name: string };
     department?: { department_name: string };
+    is_active: boolean;
     created_at: string;
     creator?: { name: string };
 }
@@ -28,18 +28,6 @@ interface UsersProps {
 }
 
 export default function Users({ users }: UsersProps) {
-    const handleDelete = (id: number) => {
-        if (confirm("Are you sure you want to delete this user?")) {
-            router.delete(route('users.destroy', id), {
-                onSuccess: () => {
-                    console.log("User deleted successfully.");
-                },
-                onError: (errors: any) => {
-                    console.error("Delete Error:", errors);
-                }
-            });
-        }
-    };
 
     return (
         <AppLayout>
@@ -71,6 +59,7 @@ export default function Users({ users }: UsersProps) {
                                 <th className="px-4 py-2 text-left text-sm font-medium">Role</th>
                                 <th className="px-4 py-2 text-left text-sm font-medium">Designation</th>
                                 <th className="px-4 py-2 text-left text-sm font-medium">Department</th>
+                                <th className="px-4 py-2 text-left text-sm font-medium">Status</th>
                                 <th className="px-4 py-2 text-left text-sm font-medium">Created On</th>
                                 <th className="px-4 py-2 text-left text-sm font-medium">Created By</th>
                                 <th className="px-4 py-2 text-right text-sm font-medium">Actions</th>
@@ -79,7 +68,7 @@ export default function Users({ users }: UsersProps) {
                         <tbody>
                             {users.length === 0 ? (
                                 <tr>
-                                    <td colSpan={8} className="text-center text-gray-500 px-4 py-6">
+                                    <td colSpan={9} className="text-center text-gray-500 px-4 py-6">
                                         No users found.
                                     </td>
                                 </tr>
@@ -91,9 +80,14 @@ export default function Users({ users }: UsersProps) {
                                         <td className="px-4 py-2">{user.role?.role_name || '-'}</td>
                                         <td className="px-4 py-2">{user.designation?.designation_name || '-'}</td>
                                         <td className="px-4 py-2">{user.department?.department_name || '-'}</td>
+                                        <td className="px-4 py-2">
+                                            <span className={`px-2 py-1 text-xs rounded-full ${user.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                                                {user.is_active ? 'Active' : 'Inactive'}
+                                            </span>
+                                        </td>
                                         <td className="px-4 py-2">{new Date(user.created_at).toLocaleDateString()}</td>
                                         <td className="px-4 py-2">{user.creator?.name || 'System'}</td>
-                                        <td className="px-4 py-2 flex justify-end space-x-3">
+                                        <td className="px-4 py-2 flex justify-end space-x-3 items-center">
                                             <Link href={route('users.edit', user.id)}>
                                                 <button
                                                     aria-label="Edit"
@@ -103,14 +97,18 @@ export default function Users({ users }: UsersProps) {
                                                     <Pencil className="w-4 h-4 text-gray-500" />
                                                 </button>
                                             </Link>
-                                            <button
-                                                aria-label="Delete"
-                                                onClick={() => handleDelete(user.id)}
-                                                className="inline-flex items-center justify-center rounded p-1 hover:bg-gray-100 transition"
-                                                type="button"
+                                            <Link
+                                                method="post"
+                                                href={route('users.toggle-status', user.id)}
+                                                as="button"
+                                                className="inline-flex items-center px-2 py-1 text-xs font-medium rounded transition"
+                                                style={{
+                                                    backgroundColor: user.is_active ? '#fee2e2' : '#dcfce7',
+                                                    color: user.is_active ? '#b91c1c' : '#15803d',
+                                                }}
                                             >
-                                                <Trash className="w-4 h-4 text-gray-500" />
-                                            </button>
+                                                {user.is_active ? 'Inactive' : 'Active'}
+                                            </Link>
                                         </td>
                                     </tr>
                                 ))

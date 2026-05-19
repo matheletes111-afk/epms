@@ -184,25 +184,20 @@ class PerformanceObjectiveController extends Controller
             'five_year_plan_id' => 'required|exists:mst_five_year_plan,five_year_plan_id',
             'fiscal_year_id' => 'required|exists:mst_fiscal_year,fiscal_year_id',
             'department_id' => 'required|exists:mst_departments,department_id',
-            'division_id' => 'required|exists:mst_divisions,division_id',
-            'objective_description' => 'required|string|max:1000',
-            'objective_remarks' => 'nullable|string|max:1000',
+            'division_id' => 'nullable|exists:mst_divisions,division_id',
         ]);
-        // dd($validated);
 
         $performanceObjective = PerformanceObjective::create([
             'strategy_key_results_id' => $validated['strategy_key_results_id'],
             'five_year_plan_id' => $validated['five_year_plan_id'],
             'financial_year_id' => $validated['fiscal_year_id'],
             'department_id' => (string)$validated['department_id'],
-            'division_id' => $validated['division_id'],
-            'objective_description' => $validated['objective_description'],
-            'objective_remarks' => $validated['objective_remarks'] ?? null,
-            'review_status' => 1, // Assuming 1 means "Draft" or "Pending"
+            'division_id' => $validated['division_id'] ?? null,
+            'review_status' => 1,
             'created_by' => auth()->id(),
             'created_on' => now(),
-            'created_at' => now(), // Explicitly set created_at
-            'updated_at' => now(), // Explicitly set updated_at
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
 
         return redirect()->route('performance.dashboard.index')
@@ -261,8 +256,6 @@ class PerformanceObjectiveController extends Controller
             // 'division_id' => 'required|exists:mst_divisions,id',
             'five_year_plan_id' => 'required|exists:mst_five_year_plans,id',
             'financial_year_id' => 'required|exists:mst_financial_years,id',
-            'objective_description' => 'required|string|max:1000',
-            'objective_remarks' => 'nullable|string|max:1000',
             // 'review_status' => 'nullable|string|max:255',
         ]);
         $user = auth()->user();

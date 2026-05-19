@@ -23,6 +23,7 @@ class Kpi extends Model
         'target_year',
         'target_year_id',
         'data_source',
+        'measurement_unit',
         'kpi_created_by',
         'kpi_modified_by',
         'kpi_modified_on'

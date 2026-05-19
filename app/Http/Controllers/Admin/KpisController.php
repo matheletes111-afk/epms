@@ -56,6 +56,7 @@ class KpisController extends Controller
             'target' => 'nullable|numeric',
             'target_year_id' => 'nullable|exists:mst_fiscal_year,fiscal_year_id',
             'data_source' => 'nullable|string|max:255',
+            'measurement_unit' => 'nullable|string|in:Percentage,Number,Working Hour,Working Day,Process,Timeline',
         ]);
 
         $validatedData['kpi_created_by'] = auth()->id(); // Add the authenticated user ID
@@ -101,6 +102,7 @@ class KpisController extends Controller
                 'target_year' => $kpi->target_year,
                 'target_year_id' => $kpi->target_year_id,
                 'data_source' => $kpi->data_source,
+                'measurement_unit' => $kpi->measurement_unit,
             ],
             'fiveyearPlans' => $fiveyearPlans,
             'objectives' => $objectives,
@@ -124,6 +126,7 @@ class KpisController extends Controller
             'target' => 'nullable|string',
             'target_year_id' => 'nullable|exists:mst_fiscal_year,fiscal_year_id',
             'data_source' => 'nullable|string',
+            'measurement_unit' => 'nullable|string|in:Percentage,Number,Working Hour,Working Day,Process,Timeline',
         ]);
 
         $validated['kpi_modified_by'] = auth()->id();

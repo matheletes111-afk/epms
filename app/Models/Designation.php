@@ -34,6 +34,7 @@ class Designation extends Model
     protected $fillable = [
         'designation_name',
         'designation_description',
+        'is_active',
         'created_by',
         'created_on',
         'updated_by',

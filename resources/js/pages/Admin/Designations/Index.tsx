@@ -15,6 +15,7 @@ interface Designation {
     designation_id: number;
     designation_name: string;
     designation_description: string;
+    is_active: boolean;
     created_on: string;
 }
 
@@ -66,6 +67,7 @@ export default function Designations({ designations }: DesignationsProps) {
                                 <th className="px-4 py-2 text-left text-sm font-medium w-[100px]">ID</th>
                                 <th className="px-4 py-2 text-left text-sm font-medium">Designation Name</th>
                                 <th className="px-4 py-2 text-left text-sm font-medium">Description</th>
+                                <th className="px-4 py-2 text-left text-sm font-medium">Status</th>
                                 <th className="px-4 py-2 text-left text-sm font-medium">Created On</th>
                                 <th className="px-4 py-2 text-right text-sm font-medium">Actions</th>
                             </tr>
@@ -73,7 +75,7 @@ export default function Designations({ designations }: DesignationsProps) {
                         <tbody>
                             {designations.length === 0 ? (
                                 <tr>
-                                    <td colSpan={5} className="text-center text-gray-500 px-4 py-6">
+                                    <td colSpan={6} className="text-center text-gray-500 px-4 py-6">
                                         No designations found.
                                     </td>
                                 </tr>
@@ -83,6 +85,11 @@ export default function Designations({ designations }: DesignationsProps) {
                                         <td className="px-4 py-2 font-medium">{designation.designation_id}</td>
                                         <td className="px-4 py-2">{designation.designation_name}</td>
                                         <td className="px-4 py-2 max-w-[300px] truncate">{designation.designation_description}</td>
+                                        <td className="px-4 py-2">
+                                            <span className={`px-2 py-1 text-xs rounded-full ${designation.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                                                {designation.is_active ? 'Active' : 'Inactive'}
+                                            </span>
+                                        </td>
                                         <td className="px-4 py-2">{new Date(designation.created_on).toLocaleDateString()}</td>
                                         <td className="px-4 py-2 flex justify-end space-x-3">
                                             <Link href={route('designations.edit', designation.designation_id)}>
@@ -94,14 +101,18 @@ export default function Designations({ designations }: DesignationsProps) {
                                                     <Pencil className="w-4 h-4 text-gray-500" />
                                                 </button>
                                             </Link>
-                                            <button
-                                                aria-label="Delete"
-                                                onClick={() => handleDelete(designation.designation_id)}
-                                                className="inline-flex items-center justify-center rounded p-1 hover:bg-gray-100 transition"
-                                                type="button"
+                                            <Link
+                                                method="post"
+                                                href={route('designations.toggle-status', designation.designation_id)}
+                                                as="button"
+                                                className="inline-flex items-center px-2 py-1 text-xs font-medium rounded transition"
+                                                style={{
+                                                    backgroundColor: designation.is_active ? '#fee2e2' : '#dcfce7',
+                                                    color: designation.is_active ? '#b91c1c' : '#15803d',
+                                                }}
                                             >
-                                                <Trash className="w-4 h-4 text-gray-500" />
-                                            </button>
+                                                {designation.is_active ? 'Inactive' : 'Active'}
+                                            </Link>
                                         </td>
                                     </tr>
                                 ))

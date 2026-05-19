@@ -25,6 +25,7 @@ class User extends Authenticatable
         'designation_id',
         'department_id',
         'division_id',
+        'is_active',
         'created_by',
         'updated_by'
     ];

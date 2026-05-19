@@ -8,7 +8,10 @@
       "PowerShell(php artisan test)",
       "Bash(php artisan *)",
       "Bash(php *)",
-      "Bash(npm run *)"
+      "Bash(npm run *)",
+      "PowerShell(php artisan migrate:status)",
+      "PowerShell(npm run *)",
+      "PowerShell(npx tsc --noEmit resources/js/pages/Admin/Users/Index.tsx)"
     ]
   }
 }

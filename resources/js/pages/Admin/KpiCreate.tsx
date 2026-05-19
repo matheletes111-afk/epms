@@ -43,6 +43,7 @@ export default function KpiCreate({ fiveyearPlans, initialObjectives, initialKey
         target: kpi?.target || '',
         target_year_id: kpi?.target_year_id || '',
         data_source: kpi?.data_source || '',
+        measurement_unit: kpi?.measurement_unit || '',
     });
 
     // Fetch objectives when five year plan changes
@@ -336,6 +337,30 @@ export default function KpiCreate({ fiveyearPlans, initialObjectives, initialKey
                                     disabled={processing}
                                 />
                                 <InputError message={errors.data_source} />
+                            </div>
+
+                            {/* Measurement Unit Dropdown */}
+                            <div className="grid gap-2">
+                                <Label htmlFor="measurement_unit">Measurement Unit</Label>
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                        <Button variant="outline" disabled={processing}>
+                                            {data.measurement_unit || 'Select measurement unit'}
+                                            <ChevronDown className="h-4 w-4" />
+                                        </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent>
+                                        {['Percentage', 'Number', 'Working Hour', 'Working Day', 'Process', 'Timeline'].map((unit) => (
+                                            <DropdownMenuItem
+                                                key={unit}
+                                                onSelect={() => setData('measurement_unit', unit)}
+                                            >
+                                                {unit}
+                                            </DropdownMenuItem>
+                                        ))}
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+                                <InputError message={errors.measurement_unit} />
                             </div>
 
                             <div className="flex gap-4 mt-2">

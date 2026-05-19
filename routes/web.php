@@ -101,6 +101,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('performance-keyresults', PerformanceKeyresultController::class);
 
     Route::resource('designations', \App\Http\Controllers\Admin\DesignationController::class);
+    Route::post('designations/{designation}/toggle-status', [\App\Http\Controllers\Admin\DesignationController::class, 'toggleStatus'])->name('designations.toggle-status');
 
     Route::resource('roles', \App\Http\Controllers\Admin\RoleController::class);
     Route::resource('permissions', \App\Http\Controllers\Admin\PermissionController::class);
@@ -113,6 +114,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 
     Route::resource('users', \App\Http\Controllers\Admin\UserController::class);
+    Route::post('users/{user}/toggle-status', [\App\Http\Controllers\Admin\UserController::class, 'toggleStatus'])->name('users.toggle-status');
 
     // Department Routes
     Route::prefix('departments')->group(function () {

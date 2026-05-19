@@ -2,7 +2,7 @@ import AppLayout from '@/layouts/app-layout';
 import { Head, Link, useForm } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+
 import { Label } from '@/components/ui/label';
 import { ChevronDown } from 'lucide-react';
 import { useState, useEffect } from 'react';
@@ -39,8 +39,6 @@ export default function PerformanceObjectiveForm({
         fiscal_year_id: performanceObjective?.financial_year_id || '',
         department_id: performanceObjective?.department_id || '',
         division_id: performanceObjective?.division_id || '',
-        objective_description: performanceObjective?.objective_description || '',
-        objective_remarks: performanceObjective?.objective_remarks || '',
         review_status: performanceObjective?.review_status || '',
     });
 
@@ -128,9 +126,7 @@ export default function PerformanceObjectiveForm({
             !data.strategy_key_results_id ||
             !data.five_year_plan_id ||
             !data.fiscal_year_id ||
-            !data.objective_description ||
-            !data.department_id ||
-            !data.division_id
+            !data.department_id
         ) {
             return;
         }
@@ -312,53 +308,16 @@ export default function PerformanceObjectiveForm({
                         </div>
                     </div>
 
-                    {/* ROW 4: Objective Description */}
-                    <div className="flex flex-wrap gap-6">
-                        <div className="flex items-center gap-2 w-full md:w-auto">
-                            <Label htmlFor="objective_description" className="whitespace-nowrap">Objective Description:</Label>
-                            <Input
-                                id="objective_description"
-                                type="text"
-                                required
-                                value={data.objective_description}
-                                onChange={(e) => setData('objective_description', e.target.value)}
-                                placeholder="Enter objective description"
-                                disabled={processing}
-                                className="min-w-[300px]"
-                            />
-                            <InputError message={errors.objective_description} />
-                        </div>
-                    </div>
-
-                    {/* ROW 5: Objective Remarks */}
-                    <div className="flex flex-wrap gap-6">
-                        <div className="flex items-center gap-2 w-full md:w-auto">
-                            <Label htmlFor="objective_remarks" className="whitespace-nowrap">Objective Remarks:</Label>
-                            <Input
-                                id="objective_remarks"
-                                type="text"
-                                value={data.objective_remarks}
-                                onChange={(e) => setData('objective_remarks', e.target.value)}
-                                placeholder="Enter objective remarks (optional)"
-                                disabled={processing}
-                                className="min-w-[300px]"
-                            />
-                            <InputError message={errors.objective_remarks} />
-                        </div>
-                    </div>
-
-                    {/* ROW 6: Buttons */}
+                    {/* ROW 4: Buttons */}
                     <div className="flex gap-4 mt-4">
                         <Button
                             type="submit"
                             className="rounded-full text-xs py-1.5 h-8 w-full md:w-auto"
-                            disabled={processing || 
-                                !data.strategy_key_results_id || 
-                                !data.five_year_plan_id || 
-                                !data.fiscal_year_id || 
-                                !data.objective_description ||
-                                !data.department_id ||
-                                !data.division_id
+                            disabled={processing ||
+                                !data.strategy_key_results_id ||
+                                !data.five_year_plan_id ||
+                                !data.fiscal_year_id ||
+                                !data.department_id
                             }
                         >
                             {processing

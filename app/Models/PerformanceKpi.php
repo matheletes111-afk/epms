@@ -27,6 +27,7 @@ class PerformanceKpi extends Model
         'capital_budget',
         'current_budget',
         'data_source',
+        'measurement_unit',
         'review_status',
         'reason',
         'remarks',

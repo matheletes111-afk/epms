@@ -78,6 +78,7 @@ class PerformanceKpiController extends Controller
             'capital_budget' => 'nullable|numeric',
             'current_budget' => 'nullable|numeric',
             'data_source' => 'nullable|string|max:5000',
+            'measurement_unit' => 'nullable|string|in:Percentage,Number,Working Hour,Working Day,Process,Timeline',
         ]);
 
         PerformanceKpi::create([
@@ -94,6 +95,7 @@ class PerformanceKpiController extends Controller
             'capital_budget' => $validated['capital_budget'] ?? null,
             'current_budget' => $validated['current_budget'] ?? null,
             'data_source' => $validated['data_source'] ?? null,
+            'measurement_unit' => $validated['measurement_unit'] ?? null,
             'created_by' => auth()->id(),
             'created_on' => now(),
         ]);
@@ -151,6 +153,7 @@ class PerformanceKpiController extends Controller
             'capital_budget' => 'nullable|numeric',
             'current_budget' => 'nullable|numeric',
             'data_source' => 'nullable|string|max:5000',
+            'measurement_unit' => 'nullable|string|in:Percentage,Number,Working Hour,Working Day,Process,Timeline',
         ]);
 
         $performanceKpi->update([
@@ -167,6 +170,7 @@ class PerformanceKpiController extends Controller
             'capital_budget' => $validated['capital_budget'] ?? null,
             'current_budget' => $validated['current_budget'] ?? null,
             'data_source' => $validated['data_source'] ?? null,
+            'measurement_unit' => $validated['measurement_unit'] ?? null,
             'modified_by' => auth()->id(),
             'modified_on' => now(),
         ]);

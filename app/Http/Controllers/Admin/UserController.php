@@ -118,13 +118,15 @@ class UserController extends Controller
             ->with('success', 'User updated successfully.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(User $user)
+    public function toggleStatus(User $user)
     {
-        $user->delete();
+        $user->update([
+            'is_active' => !$user->is_active,
+            'updated_by' => auth()->id(),
+            'updated_on' => now(),
+        ]);
+
         return redirect()->route('users.index')
-            ->with('success', 'User deleted successfully.');
+            ->with('success', 'User status updated successfully.');
     }
 }

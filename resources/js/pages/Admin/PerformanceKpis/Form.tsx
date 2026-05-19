@@ -104,6 +104,7 @@ export default function PerformanceKpiForm({
         capital_budget: performanceKpi?.capital_budget || 0,
         current_budget: performanceKpi?.current_budget || 0,
         data_source: performanceKpi?.data_source || '',
+        measurement_unit: performanceKpi?.measurement_unit || '',
         fiscal_year_id: performanceKpi?.performance_key_result.performance_objective?.financial_year_id || '',
         five_year_plan_id: performanceKpi?.performance_key_result?.performance_objective?.five_year_plan_id || '',
         performance_objectives_id: performanceKpi?.performance_key_result?.performance_objective.strategy_key_results_id || '',
@@ -479,6 +480,30 @@ export default function PerformanceKpiForm({
             disabled={processing}
           />
           <InputError message={errors.data_source} />
+        </div>
+
+        {/* Measurement Unit */}
+        <div className="space-y-2">
+          <Label htmlFor="measurement_unit">Measurement Unit</Label>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" className="w-full justify-between" disabled={processing}>
+                {data.measurement_unit || 'Select measurement unit'}
+                <ChevronDown className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="w-full">
+              {['Percentage', 'Number', 'Working Hour', 'Working Day', 'Process', 'Timeline'].map((unit) => (
+                <DropdownMenuItem
+                  key={unit}
+                  onSelect={() => setData('measurement_unit', unit)}
+                >
+                  {unit}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <InputError message={errors.measurement_unit} />
         </div>
 
         {/* Submit & Cancel */}
