@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(xargs grep -l \"checkbox\")",
+      "Bash(xargs grep -l \"remarks\")",
+      "Bash(xargs grep -l \"Department\")"
+    ]
+  }
+}

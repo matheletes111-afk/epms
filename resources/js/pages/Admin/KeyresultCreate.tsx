@@ -251,7 +251,30 @@ export default function KeyresultCreate({
                                 <table className="w-full border border-gray-300 text-sm">
                                     <thead className="bg-gray-100">
                                         <tr>
-                                            <th className="p-2 text-left">Department</th>
+                                            <th className="p-2 text-left">
+                                                <label className="inline-flex items-center">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={departments.length > 0 && data.responsible_department_data.length === departments.length}
+                                                        onChange={(e) => {
+                                                            if (e.target.checked) {
+                                                                const allDepts = departments.map(dept => {
+                                                                    const existing = data.responsible_department_data.find(d => String(d.value) === String(dept.value));
+                                                                    return existing || {
+                                                                        value: dept.value,
+                                                                        weightage: '',
+                                                                        remarks: ''
+                                                                    };
+                                                                });
+                                                                setData("responsible_department_data", allDepts);
+                                                            } else {
+                                                                setData("responsible_department_data", []);
+                                                            }
+                                                        }}
+                                                    />
+                                                    <span className="ml-2 font-bold text-blue-600">SELECT ALL</span>
+                                                </label>
+                                            </th>
                                             <th className="p-2 text-left">Weightage (%)</th>
                                             <th className="p-2 text-left">Remarks</th>
                                         </tr>
@@ -281,7 +304,7 @@ export default function KeyresultCreate({
                                                                             remarks: ''
                                                                         });
                                                                     } else {
-                                                                        updated = updated.filter((d) => d.value !== dept.value);
+                                                                        updated = updated.filter((d) => String(d.value) !== String(dept.value));
                                                                     }
 
                                                                     setData("responsible_department_data", updated);

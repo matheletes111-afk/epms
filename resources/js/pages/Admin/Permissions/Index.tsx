@@ -1,13 +1,13 @@
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link, router } from '@inertiajs/react';
 import { type BreadcrumbItem } from '@/types';
-import { Pencil, Trash, Plus, ChevronDown, ChevronRight,Network } from "lucide-react";
-import { useState } from "react";
+import { Pencil, Trash, Plus, ChevronDown, ChevronRight, Network, Shield, Users, Search, Info } from "lucide-react";
+import { useState, useMemo } from "react";
 import React from 'react';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
-        title: 'Permission List',
+        title: 'Roles & Permissions',
         href: '/permissions',
     },
 ];
@@ -32,6 +32,7 @@ interface PermissionsProps {
 
 export default function Permissions({ permissions, rolesWithOutPermissions }: PermissionsProps) {
     const [expandedRoles, setExpandedRoles] = useState<Record<number, boolean>>({});
+    const [searchTerm, setSearchTerm] = useState("");
 
     // Group permissions by role
     const groupedPermissions: Record<number, { role: Role; permissions: Permission[] }> = permissions.reduce(
@@ -49,6 +50,31 @@ export default function Permissions({ permissions, rolesWithOutPermissions }: Pe
         {}
     );
 
+    // Combine all roles for the list
+    const allRoles = useMemo(() => {
+        const withPerms = Object.values(groupedPermissions).map(g => ({
+            ...g.role,
+            permissionCount: g.permissions.length,
+            permissions: g.permissions,
+            hasPermissions: true
+        }));
+
+        const withoutPerms = rolesWithOutPermissions.map(r => ({
+            ...r,
+            permissionCount: 0,
+            permissions: [],
+            hasPermissions: false
+        }));
+
+        const combined = [...withPerms, ...withoutPerms];
+
+        if (!searchTerm) return combined;
+
+        return combined.filter(r =>
+            r.role_name.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+    }, [groupedPermissions, rolesWithOutPermissions, searchTerm]);
+
     const toggleRole = (roleId: number) => {
         setExpandedRoles(prev => ({
             ...prev,
@@ -56,255 +82,207 @@ export default function Permissions({ permissions, rolesWithOutPermissions }: Pe
         }));
     };
 
-    const handleDelete = (id: number) => {
-        if (confirm("Are you sure you want to delete this permission?")) {
-            router.delete(route('permissions.destroy', id));
+    const handleDeleteRole = (id: number) => {
+        if (confirm("Are you sure you want to delete this role? This will also remove all its assigned permissions.")) {
+            router.delete(route('roles.destroy', id));
         }
     };
 
-    const handleDeleteRole = (id: number) => {
-        if (confirm("Are you sure you want to delete this role?")) {
-            router.delete(route('roles.destroy', id));
+    const handleDeletePermission = (id: number) => {
+        if (confirm("Are you sure you want to remove this specific permission?")) {
+            router.delete(route('permissions.destroy', id));
         }
     };
 
     return (
         <AppLayout>
-            <Head title="Permission List" />
-            <div className="p-6 space-y-4">
-               <div className="flex justify-end gap-4">
-    {/* ADD Role Button */}
-    <Link href={route('roles.create')}>
-        <button
-            className="inline-flex items-center justify-center rounded p-2 border border-gray-200 bg-white hover:bg-gray-100 transition"
-            aria-label="Create Role"
-            type="button"
-            style={{
-                backgroundColor: 'transparent',
-                border: 'none',
-                padding: 0,
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-            }}
-        >
-            <div
-                style={{
-                    backgroundColor: '#1D4ED8', // Tailwind blue-700
-                    borderRadius: '50%',
-                    width: '32px',
-                    height: '32px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: 'white',
-                    fontSize: '20px',
-                    fontWeight: 'bold',
-                }}
-            >
-                +
-            </div>
-            <span
-                style={{
-                    color: '#1D4ED8',
-                    fontWeight: '500',
-                    fontSize: '14px',
-                }}
-            >
-                ADD ROLE
-            </span>
-        </button>
-    </Link>
+            <Head title="Roles & Permissions" />
 
-    {/* ADD Permission Button */}
-    <Link href={route('permissions.create')}>
-        <button
-            className="inline-flex items-center justify-center rounded p-2 border border-gray-200 bg-white hover:bg-gray-100 transition"
-            aria-label="Create Permission"
-            type="button"
-            style={{
-                backgroundColor: 'transparent',
-                border: 'none',
-                padding: 0,
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-            }}
-        >
-            {/*<div
-                style={{
-                    backgroundColor: '#1D4ED8',
-                    borderRadius: '50%',
-                    width: '32px',
-                    height: '32px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: 'white',
-                    fontSize: '20px',
-                    fontWeight: 'bold',
-                }}
-            >
-                +
-            </div>*/}
-            {/*<span
-                style={{
-                    color: '#1D4ED8',
-                    fontWeight: '500',
-                    fontSize: '14px',
-                }}
-            >
-                ADD PERMISSION
-            </span>*/}
-        </button>
-    </Link>
-</div>
+            <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+                {/* Header Section */}
+                <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-8 gap-4">
+                    <div>
+                        <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
+                            <Shield className="w-8 h-8 text-indigo-600" />
+                            Roles & Permissions
+                        </h1>
+                        <p className="mt-1 text-sm text-gray-500">
+                            Configure system roles and define access levels for each module.
+                        </p>
+                    </div>
 
-                <div className="overflow-x-auto bg-white shadow rounded">
+                    <div className="flex flex-wrap items-center gap-3">
+                        <div className="relative">
+                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <Search className="h-5 w-5 text-gray-400" />
+                            </div>
+                            <input
+                                type="text"
+                                placeholder="Filter roles..."
+                                className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 sm:text-sm transition-all"
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                            />
+                        </div>
+
+                        <Link
+                            href={route('roles.create')}
+                            className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all"
+                        >
+                            <Plus className="w-4 h-4 mr-2" />
+                            Add Role
+                        </Link>
+                    </div>
+                </div>
+
+                {/* Role List */}
+                <div className="bg-white shadow-sm border border-gray-200 rounded-xl overflow-hidden">
                     <table className="min-w-full divide-y divide-gray-200">
-                        <caption className="text-gray-500 text-sm pb-2 text-left px-4 pt-4">
-                            A list of permissions grouped by role.
-                        </caption>
-                        <thead className="bg-gray-100">
+                        <thead className="bg-gray-50">
                             <tr>
-                                <th className="px-4 py-2 text-left text-sm font-medium">Role</th>
-                                <th className="px-4 py-2 text-left text-sm font-medium">Total Permissions</th>
-                                <th className="px-4 py-2 text-right text-sm font-medium">Actions</th>
+                                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                    Role Name
+                                </th>
+                                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                    Permissions
+                                </th>
+                                <th scope="col" className="px-6 py-4 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                    Actions
+                                </th>
                             </tr>
                         </thead>
-                        <tbody>
-                            {Object.values(groupedPermissions).map(({ role, permissions }) => (
+                        <tbody className="bg-white divide-y divide-gray-200">
+                            {allRoles.map((role) => (
                                 <React.Fragment key={role.role_id}>
-                                    <tr>
-                                        <td className="px-4 py-2">
-                                            <button
-                                                type="button"
-                                                onClick={() => toggleRole(role.role_id)}
-                                                className="flex items-center gap-2 focus:outline-none"
-                                            >
-                                                {expandedRoles[role.role_id] ? (
-                                                    <ChevronDown className="h-4 w-4" />
-                                                ) : (
-                                                    <ChevronRight className="h-4 w-4" />
-                                                )}
-                                                {role.role_name}
-                                            </button>
-                                        </td>
-                                        <td className="px-4 py-2">{permissions.length}</td>
-                                        <td className="px-4 py-2 flex justify-end space-x-2">
-                                            <Link href={route('roles.edit', permissions[0].role_id)}>
+                                    <tr className={`hover:bg-gray-50 transition-colors ${expandedRoles[role.role_id] ? 'bg-indigo-50/30' : ''}`}>
+                                        <td className="px-6 py-4 whitespace-nowrap">
+                                            <div className="flex items-center">
                                                 <button
-                                                    aria-label="Edit Role"
-                                                    className="inline-flex items-center justify-center rounded p-1 hover:bg-gray-100 transition"
-                                                    type="button"
+                                                    onClick={() => toggleRole(role.role_id)}
+                                                    className="mr-3 p-1 rounded-md hover:bg-gray-200 text-gray-400 hover:text-gray-600 transition-colors"
                                                 >
-                                                    <Pencil className="w-4 h-4 text-gray-500" />
+                                                    {expandedRoles[role.role_id] ? (
+                                                        <ChevronDown className="h-5 w-5" />
+                                                    ) : (
+                                                        <ChevronRight className="h-5 w-5" />
+                                                    )}
                                                 </button>
-                                            </Link>
-
-                                            <Link href={route('role.to.permission.new', permissions[0].role_id)}>
-                                                <button
-                                                    aria-label="Permission"
-                                                    className="inline-flex items-center justify-center rounded p-1 hover:bg-gray-100 transition"
-                                                    type="button"
-                                                >
-                                                    <Network className="w-4 h-4 text-gray-500" />
-                                                </button>
-                                            </Link>
-
-
-
-                                            <button
-                                                aria-label="Delete Role"
-                                                onClick={() => handleDeleteRole(permissions[0].role_id)}
-                                                className="inline-flex items-center justify-center rounded p-1 hover:bg-gray-100 transition"
-                                                type="button"
-                                            >
-                                                <Trash className="w-4 h-4 text-gray-500" />
-                                            </button>
+                                                <div className="flex items-center">
+                                                    <div className="flex-shrink-0 h-10 w-10 bg-indigo-100 rounded-full flex items-center justify-center">
+                                                        <Users className="h-5 w-5 text-indigo-600" />
+                                                    </div>
+                                                    <div className="ml-4">
+                                                        <div className="text-sm font-bold text-gray-900">{role.role_name}</div>
+                                                        <div className="text-xs text-gray-500">ID: #{role.role_id}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </td>
-                                    </tr>
-                                    {expandedRoles[role.role_id] && permissions.map((permission) => (
-                                        <tr key={permission.role_permission_id} className="bg-gray-50">
-                                            <td className="pl-12 py-2">
-                                                {permission.menu?.menu_label}
-                                                {permission.sub_menu && ` > ${permission.sub_menu.sub_menu_label}`}
-                                            </td>
-                                            <td className="py-2"></td>
-                                            <td className="py-2 flex justify-end space-x-2">
-                                                <Link href={route('permissions.edit', permission.role_permission_id)}>
-                                                    <button
-                                                        aria-label="Edit Permission"
-                                                        className="inline-flex items-center justify-center rounded p-1 hover:bg-gray-100 transition"
-                                                        type="button"
-                                                    >
-                                                        <Pencil className="w-4 h-4 text-gray-500" />
-                                                    </button>
+                                        <td className="px-6 py-4 whitespace-nowrap">
+                                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                                                role.permissionCount > 0
+                                                    ? 'bg-green-100 text-green-800'
+                                                    : 'bg-yellow-100 text-yellow-800'
+                                            }`}>
+                                                {role.permissionCount} Permissions
+                                            </span>
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                            <div className="flex justify-end gap-2">
+                                                <Link
+                                                    href={route('role.to.permission.new', role.role_id)}
+                                                    title="Manage Permissions"
+                                                    className="p-2 text-indigo-600 hover:bg-indigo-100 rounded-lg transition-colors"
+                                                >
+                                                    <Network className="w-5 h-5" />
                                                 </Link>
 
-                                                
-
-                                                
+                                                <Link
+                                                    href={route('roles.edit', role.role_id)}
+                                                    title="Edit Role"
+                                                    className="p-2 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors"
+                                                >
+                                                    <Pencil className="w-5 h-5" />
+                                                </Link>
 
                                                 <button
-                                                    aria-label="Delete Permission"
-                                                    onClick={() => handleDelete(permission.role_permission_id)}
-                                                    className="inline-flex items-center justify-center rounded p-1 hover:bg-gray-100 transition"
-                                                    type="button"
+                                                    onClick={() => handleDeleteRole(role.role_id)}
+                                                    title="Delete Role"
+                                                    className="p-2 text-red-600 hover:bg-red-100 rounded-lg transition-colors"
                                                 >
-                                                    <Trash className="w-4 h-4 text-gray-500" />
+                                                    <Trash className="w-5 h-5" />
                                                 </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+
+                                    {/* Expanded View for Permissions */}
+                                    {expandedRoles[role.role_id] && (
+                                        <tr>
+                                            <td colSpan={3} className="px-6 py-0 bg-gray-50/50">
+                                                <div className="py-4 pl-14 pr-6">
+                                                    {role.permissionCount > 0 ? (
+                                                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                                                            {role.permissions.map((perm: any) => (
+                                                                <div
+                                                                    key={perm.role_permission_id}
+                                                                    className="flex items-center justify-between bg-white p-3 rounded-lg border border-gray-200 shadow-sm group hover:border-indigo-300 transition-all"
+                                                                >
+                                                                    <div className="flex flex-col">
+                                                                        <span className="text-xs font-semibold text-indigo-600 uppercase tracking-tighter">
+                                                                            {perm.menu?.menu_label || 'Menu'}
+                                                                        </span>
+                                                                        <span className="text-sm font-medium text-gray-800">
+                                                                            {perm.sub_menu?.sub_menu_label || 'Full Access'}
+                                                                        </span>
+                                                                    </div>
+                                                                    <button
+                                                                        onClick={() => handleDeletePermission(perm.role_permission_id)}
+                                                                        className="opacity-0 group-hover:opacity-100 p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded transition-all"
+                                                                    >
+                                                                        <Trash className="w-4 h-4" />
+                                                                    </button>
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    ) : (
+                                                        <div className="flex items-center gap-2 text-gray-500 py-4 italic">
+                                                            <Info className="w-4 h-4" />
+                                                            No permissions assigned yet.
+                                                            <Link href={route('role.to.permission.new', role.role_id)} className="text-indigo-600 font-semibold hover:underline not-italic ml-1">
+                                                                Assign now
+                                                            </Link>
+                                                        </div>
+                                                    )}
+                                                </div>
                                             </td>
                                         </tr>
-                                    ))}
+                                    )}
                                 </React.Fragment>
                             ))}
-                            {rolesWithOutPermissions.map((role) => (
-                                <tr key={role.role_id}>
-                                    <td className="px-4 py-2">{role.role_name}</td>
-                                    <td className="px-4 py-2">0</td>
-                                    <td className="px-4 py-2 flex justify-end space-x-2">
-                                        <Link href={route('roles.edit', role.role_id)}>
-                                            <button
-                                                aria-label="Edit Role"
-                                                className="inline-flex items-center justify-center rounded p-1 hover:bg-gray-100 transition"
-                                                type="button"
-                                            >
-                                                <Pencil className="w-4 h-4 text-gray-500" />
-                                            </button>
-                                        </Link>
-
-                                        <Link href={route('role.to.permission.new', role.role_id)}>
-                                                <button
-                                                    aria-label="Permission"
-                                                    className="inline-flex items-center justify-center rounded p-1 hover:bg-gray-100 transition"
-                                                    type="button"
-                                                >
-                                                    <Network className="w-4 h-4 text-gray-500" />
-                                                </button>
-                                            </Link>
-
-
-                                        <button
-                                            aria-label="Delete Role"
-                                            onClick={() => handleDeleteRole(role.role_id)}
-                                            className="inline-flex items-center justify-center rounded p-1 hover:bg-gray-100 transition"
-                                            type="button"
-                                        >
-                                            <Trash className="w-4 h-4 text-gray-500" />
-                                        </button>
-                                    </td>
-                                </tr>
-                            ))}
-                            {Object.values(groupedPermissions).length === 0 && rolesWithOutPermissions.length === 0 && (
-                                <tr>
-                                    <td colSpan={3} className="text-center text-gray-500 px-4 py-6">
-                                        No permissions or roles found.
-                                    </td>
-                                </tr>
-                            )}
                         </tbody>
                     </table>
+
+                    {allRoles.length === 0 && (
+                        <div className="text-center py-16 bg-white">
+                            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gray-100 mb-4">
+                                <Users className="w-8 h-8 text-gray-400" />
+                            </div>
+                            <h3 className="text-lg font-medium text-gray-900">No roles found</h3>
+                            <p className="mt-1 text-gray-500">
+                                {searchTerm ? `No results for "${searchTerm}"` : 'Get started by creating your first role.'}
+                            </p>
+                            <div className="mt-6">
+                                <Link
+                                    href={route('roles.create')}
+                                    className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-700"
+                                >
+                                    <Plus className="w-4 h-4 mr-2" />
+                                    Add Role
+                                </Link>
+                            </div>
+                        </div>
+                    )}
                 </div>
             </div>
         </AppLayout>

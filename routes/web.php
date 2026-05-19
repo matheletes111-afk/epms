@@ -106,6 +106,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('permissions', \App\Http\Controllers\Admin\PermissionController::class);
     Route::get('role-to-permission/{id}', [App\Http\Controllers\Admin\PermissionController::class, 'rolePermissionNew'])->name('role.to.permission.new');
     Route::post('role-to-permission/permission-bulk-save', [App\Http\Controllers\Admin\PermissionController::class, 'bulkSave'])->name('permissions.bulkSave');
+    Route::post('role-to-permission/copy', [App\Http\Controllers\Admin\PermissionController::class, 'copyPermissions'])->name('permissions.copy');
 
     Route::resource('menus', MenuController::class);
     Route::resource('submenus', SubMenuController::class);

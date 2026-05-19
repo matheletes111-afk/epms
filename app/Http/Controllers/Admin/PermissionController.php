@@ -41,6 +41,10 @@ public function rolePermissionNew($id)
             ->where('role_id', $id)
             ->first(),
 
+        'roles' => Role::select('role_id', 'role_name')
+            ->where('role_id', '!=', $id)
+            ->get(),
+
         'menus' => Menu::with('subMenus:sub_menu_id,menu_id,sub_menu_label')
             ->select('menu_id', 'menu_label')
             ->get(),
@@ -164,5 +168,34 @@ public function bulkSave(Request $request)
         $permission->delete();
 
         return redirect()->route('permissions.index')->with('success', 'Permission deleted successfully.');
+    }
+
+    public function copyPermissions(Request $request)
+    {
+        $validated = $request->validate([
+            'target_role_id' => 'required|exists:tbl_roles,role_id',
+            'source_role_id' => 'required|exists:tbl_roles,role_id',
+        ]);
+
+        // Delete existing target permissions
+        Permission::where('role_id', $validated['target_role_id'])->delete();
+
+        // Get source permissions
+        $sourcePermissions = Permission::where('role_id', $validated['source_role_id'])->get();
+
+        foreach ($sourcePermissions as $perm) {
+            Permission::create([
+                'role_id' => $validated['target_role_id'],
+                'menu_id' => $perm->menu_id,
+                'sub_menu_id' => $perm->sub_menu_id,
+                'permission_view' => $perm->permission_view,
+                'permission_add' => $perm->permission_add,
+                'permission_edit' => $perm->permission_edit,
+                'created_by' => auth()->id(),
+                'created_on' => now(),
+            ]);
+        }
+
+        return redirect()->back()->with('success', 'Permissions copied successfully.');
     }
 }
