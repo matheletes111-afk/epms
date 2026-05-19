@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('strategy_review_details', function (Blueprint $table) {
-            $table->id('strategy_review_details_id', 100)->primary();
+            $table->id('strategy_review_details_id', 100);
             
             // Foreign Keys
             $table->string('strategy_review_id', 100)->nullable(false);

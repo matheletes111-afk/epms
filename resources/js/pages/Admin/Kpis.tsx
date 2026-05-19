@@ -15,9 +15,9 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 interface Kpi {
     id: number;
-    five_year_plan: { five_year_plan_name: string };
-    objective_id: { objective: string };
-    keyresult_id: { key_result: string };
+    five_year_plan?: { five_year_plan_name: string } | null;
+    objective_id?: { objective: string } | null;
+    keyresult_id?: { key_result: string } | null;
     kpi: string;
     kpi_desc: string;
 }
@@ -103,9 +103,9 @@ export default function Kpis(props: KpisProps) {
                                 props.kpis.data.map((kpi: Kpi) => (
                                     <tr key={kpi.id} className="border-t hover:bg-gray-50">
                                         <td className="px-4 py-2 font-medium">{kpi.id}</td>
-                                        <td className="px-4 py-2">{truncateText(kpi.five_year_plan.five_year_plan_name, 4)}</td>
-                                        <td className="px-4 py-2">{truncateText(kpi.objective_id.objective, 3)}</td>
-                                        <td className="px-4 py-2">{truncateText(kpi.keyresult_id.key_result, 3)}</td>
+                                        <td className="px-4 py-2">{kpi.five_year_plan?.five_year_plan_name ? truncateText(kpi.five_year_plan.five_year_plan_name, 4) : ''}</td>
+                                        <td className="px-4 py-2">{kpi.objective_id?.objective ? truncateText(kpi.objective_id.objective, 3) : ''}</td>
+                                        <td className="px-4 py-2">{kpi.keyresult_id?.key_result ? truncateText(kpi.keyresult_id.key_result, 3) : ''}</td>
                                         <td className="px-4 py-2">{truncateText(kpi.kpi, 3)}</td>
                                         <td className="px-4 py-2">{truncateText(kpi.kpi_desc, 3)}</td>
                                         <td className="px-4 py-2 flex justify-end space-x-3">

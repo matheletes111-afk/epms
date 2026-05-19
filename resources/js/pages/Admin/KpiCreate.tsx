@@ -21,10 +21,11 @@ interface KpiCreateProps {
     fiveyearPlans: Array<{ id: number; five_year_plan_name: string }>;
     initialObjectives: Array<{ id: number; objective: string }>;
     initialKeyResults: Array<{ id: number; name: string }>;
+    financialYears: Array<{ id: number; fiscal_year: string }>;
     kpi?: any;
 }
 
-export default function KpiCreate({ fiveyearPlans, initialObjectives, initialKeyResults, kpi = null }: KpiCreateProps) {
+export default function KpiCreate({ fiveyearPlans, initialObjectives, initialKeyResults, financialYears, kpi = null }: KpiCreateProps) {
     const [filteredObjectives, setFilteredObjectives] = useState(initialObjectives);
     const [filteredKeyResults, setFilteredKeyResults] = useState(initialKeyResults);
     const [isLoadingObjectives, setIsLoadingObjectives] = useState(false);
@@ -38,9 +39,9 @@ export default function KpiCreate({ fiveyearPlans, initialObjectives, initialKey
         kpi_desc: kpi?.kpi_desc || '',
         weightage: kpi?.weightage || '',
         baseline: kpi?.baseline || '',
-        baseline_year: kpi?.baseline_year || '',
+        baseline_year_id: kpi?.baseline_year_id || '',
         target: kpi?.target || '',
-        target_year: kpi?.target_year || '',
+        target_year_id: kpi?.target_year_id || '',
         data_source: kpi?.data_source || '',
     });
 
@@ -72,7 +73,7 @@ export default function KpiCreate({ fiveyearPlans, initialObjectives, initialKey
             }));
             const objectivesData = response.data.data || [];
             setFilteredObjectives(objectivesData);
-            if (!objectivesData.some(obj => obj.id?.toString() === data.objective_id?.toString())) {
+            if (!objectivesData.some((obj: any) => obj.id?.toString() === data.objective_id?.toString())) {
                 setData('objective_id', '');
                 setData('keyresult_id', '');
             }
@@ -102,9 +103,9 @@ export default function KpiCreate({ fiveyearPlans, initialObjectives, initialKey
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         if (kpi?.id) {
-            put(route('kpis.update', kpi.id), data);
+            put(route('kpis.update', kpi.id));
         } else {
-            post(route('kpis.store'), data);
+            post(route('kpis.store'));
         }
     };
 
@@ -268,26 +269,26 @@ export default function KpiCreate({ fiveyearPlans, initialObjectives, initialKey
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="baseline_year">Baseline Year</Label>
+                                <Label htmlFor="baseline_year_id">Baseline Year</Label>
                                 <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
                                         <Button variant="outline" disabled={processing}>
-                                            {data.baseline_year || 'Select year'}
+                                            {financialYears.find(fy => fy.id.toString() === data.baseline_year_id?.toString())?.fiscal_year || 'Select year'}
                                             <ChevronDown className="h-4 w-4" />
                                         </Button>
                                     </DropdownMenuTrigger>
-                                    <DropdownMenuContent>
-                                        {[2023, 2024, 2025].map(year => (
+                                    <DropdownMenuContent className="max-h-[300px] overflow-y-auto">
+                                        {financialYears.map(fy => (
                                             <DropdownMenuItem
-                                                key={year}
-                                                onSelect={() => setData('baseline_year', year.toString())}
+                                                key={fy.id}
+                                                onSelect={() => setData('baseline_year_id', fy.id.toString())}
                                             >
-                                                {year}
+                                                {fy.fiscal_year}
                                             </DropdownMenuItem>
                                         ))}
                                     </DropdownMenuContent>
                                 </DropdownMenu>
-                                <InputError message={errors.baseline_year} />
+                                <InputError message={errors.baseline_year_id} />
                             </div>
 
                             <div className="grid gap-2">
@@ -303,26 +304,26 @@ export default function KpiCreate({ fiveyearPlans, initialObjectives, initialKey
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="target_year">Target Year</Label>
+                                <Label htmlFor="target_year_id">Target Year</Label>
                                 <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
                                         <Button variant="outline" disabled={processing}>
-                                            {data.target_year || 'Select year'}
+                                            {financialYears.find(fy => fy.id.toString() === data.target_year_id?.toString())?.fiscal_year || 'Select year'}
                                             <ChevronDown className="h-4 w-4" />
                                         </Button>
                                     </DropdownMenuTrigger>
-                                    <DropdownMenuContent>
-                                        {[2023, 2024, 2025].map(year => (
+                                    <DropdownMenuContent className="max-h-[300px] overflow-y-auto">
+                                        {financialYears.map(fy => (
                                             <DropdownMenuItem
-                                                key={year}
-                                                onSelect={() => setData('target_year', year.toString())}
+                                                key={fy.id}
+                                                onSelect={() => setData('target_year_id', fy.id.toString())}
                                             >
-                                                {year}
+                                                {fy.fiscal_year}
                                             </DropdownMenuItem>
                                         ))}
                                     </DropdownMenuContent>
                                 </DropdownMenu>
-                                <InputError message={errors.target_year} />
+                                <InputError message={errors.target_year_id} />
                             </div>
 
                             <div className="grid gap-2">

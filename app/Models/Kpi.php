@@ -18,8 +18,10 @@ class Kpi extends Model
         'weightage',
         'baseline',
         'baseline_year',
+        'baseline_year_id',
         'target',
         'target_year',
+        'target_year_id',
         'data_source',
         'kpi_created_by',
         'kpi_modified_by',
@@ -30,6 +32,14 @@ class Kpi extends Model
 
     public function fiveyearplan(){
         return $this->belongsTo(FiveYearPlan::class, 'five_year_plan');
+    }
+
+    public function baselineYear(){
+        return $this->belongsTo(MstFinancialYear::class, 'baseline_year_id');
+    }
+
+    public function targetYear(){
+        return $this->belongsTo(MstFinancialYear::class, 'target_year_id');
     }
 
     public function objective(){

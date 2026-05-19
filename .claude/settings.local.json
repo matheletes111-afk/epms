@@ -3,7 +3,12 @@
     "allow": [
       "Bash(xargs grep -l \"checkbox\")",
       "Bash(xargs grep -l \"remarks\")",
-      "Bash(xargs grep -l \"Department\")"
+      "Bash(xargs grep -l \"Department\")",
+      "PowerShell(php artisan migrate)",
+      "PowerShell(php artisan test)",
+      "Bash(php artisan *)",
+      "Bash(php *)",
+      "Bash(npm run *)"
     ]
   }
 }
