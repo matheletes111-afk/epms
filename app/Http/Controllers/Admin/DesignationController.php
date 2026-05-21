@@ -14,7 +14,7 @@ class DesignationController extends Controller
      */
     public function index()
     {
-        $designations = Designation::with(['creator', 'updater'])->get();
+        $designations = Designation::withoutGlobalScopes()->with(['creator', 'updater'])->get();
         return Inertia::render('Admin/Designations/Index', [
             'designations' => $designations,
         ]);

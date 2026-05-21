@@ -49,7 +49,15 @@ class Designation extends Model
     protected $casts = [
         'created_on' => 'date',
         'updated_on' => 'date',
+        'is_active' => 'boolean',
     ];
+
+    protected static function booted(): void
+    {
+        static::addGlobalScope('active', function ($query) {
+            $query->where('is_active', true);
+        });
+    }
 
     /**
      * Get the user who created this designation.

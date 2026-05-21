@@ -100,6 +100,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // routes/web.php
     Route::resource('performance-keyresults', PerformanceKeyresultController::class);
 
+    Route::bind('designation', function ($value) {
+        return \App\Models\Designation::withoutGlobalScopes()->findOrFail($value);
+    });
+
     Route::resource('designations', \App\Http\Controllers\Admin\DesignationController::class);
     Route::post('designations/{designation}/toggle-status', [\App\Http\Controllers\Admin\DesignationController::class, 'toggleStatus'])->name('designations.toggle-status');
 
