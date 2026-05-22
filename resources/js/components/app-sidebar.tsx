@@ -49,24 +49,21 @@ const allNavItems: NavItem[] = [
         children: [
             { title: "Create Annual Performance Dashboard ", url: "/performance-dashboard", icon: List },
             { title: "View Annual Performance Dashboard", url: "/performance-plans-approval", icon: List },
+             { title: "Regular Progress Update", url: "/performance-update", icon: List },
+            { title: "Progress Update for Review ", url: "/performance-review", icon: List },
+            { title: "Performance Endorsement", url: "/performance-review-approval", icon: List },
             { title: "Annual Performance Status", url: "/performance-status", icon: List },
-
+            { title: 'Annual Performance Report', url: '/performance-plans/details-with-pie/generate', icon: List },
         ],
     },
     {
         title: "Performance Management",
         url: "#",
         icon: List,
-        children: [
-            { title: "Performance Update", url: "/performance-update", icon: List },
-            { title: "Review", url: "/performance-review", icon: List },
-            { title: "Review Approval", url: "/performance-review-approval", icon: List },
-        ],
+       
     },
     { title: 'Strategic Plan Report', url: '/strategy-plans/report/generate', icon: List },
     { title: 'Performance Plan Report', url: '/performance-plans/report/generate', icon: List },
-    { title: 'Performance Plan Report Details', url: '/performance-plans/details-with-pie/generate', icon: List },
-
     {
         title: "National Integrity Assessment",
         url: "#",
