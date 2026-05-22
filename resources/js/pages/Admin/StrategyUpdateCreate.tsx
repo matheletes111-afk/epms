@@ -7,7 +7,13 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
 import { Button } from '@/components/ui/button';
-import { Pencil, Plus, Trash, RefreshCw, Eye, X } from "lucide-react";
+import { Pencil, Plus, Trash, RefreshCw, Eye, X, MoreVerticalIcon } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const breadcrumbs: BreadcrumbItem[] = [
   { title: 'Update Achievement', href: '/settings/appearance' },
@@ -288,7 +294,7 @@ export default function StrategyUpdate({ fiveYearPlans }) {
                             )}
                           </TableCell>
                           <TableCell>
-                            <div className="flex flex-wrap gap-2">
+                            <div className="flex flex-wrap gap-2 items-center">
                               <Link href={route('objectives.edit', obj.id)}>
                                 <Button variant="link" className="px-1 flex items-center gap-1">
                                   <Pencil size={14} />
@@ -302,6 +308,23 @@ export default function StrategyUpdate({ fiveYearPlans }) {
                               >
                                 <Trash className="w-4 h-4 text-gray-500" />
                               </button>
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button variant="ghost" className="h-8 w-8 p-0">
+                                    <MoreVerticalIcon className="h-4 w-4" />
+                                  </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                  <DropdownMenuItem
+                                    onClick={() => {
+                                      setSelectedTab("keyResult");
+                                      setSelectedObjectiveId(obj.id);
+                                    }}
+                                  >
+                                    View Key Results
+                                  </DropdownMenuItem>
+                                </DropdownMenuContent>
+                              </DropdownMenu>
                             </div>
                           </TableCell>
                         </TableRow>
@@ -415,7 +438,7 @@ export default function StrategyUpdate({ fiveYearPlans }) {
                               )}
                             </TableCell>
                             <TableCell>
-                              <div className="flex flex-wrap gap-2">
+                              <div className="flex flex-wrap gap-2 items-center">
                                 <Link href={route('keyresults.edit', kr.id)}>
                                   <Button variant="link" className="px-1 flex items-center gap-1">
                                     <Pencil size={14} />
@@ -429,6 +452,24 @@ export default function StrategyUpdate({ fiveYearPlans }) {
                                 >
                                   <Trash className="w-4 h-4 text-gray-500" />
                                 </button>
+                                <DropdownMenu>
+                                  <DropdownMenuTrigger asChild>
+                                    <Button variant="ghost" className="h-8 w-8 p-0">
+                                      <MoreVerticalIcon className="h-4 w-4" />
+                                    </Button>
+                                  </DropdownMenuTrigger>
+                                  <DropdownMenuContent align="end">
+                                    <DropdownMenuItem
+                                      onClick={() => {
+                                        setSelectedTab("kpi");
+                                        setSelectedObjectiveId(kr.objective_id);
+                                        setSelectedKeyResultId(kr.id);
+                                      }}
+                                    >
+                                      View KPIs
+                                    </DropdownMenuItem>
+                                  </DropdownMenuContent>
+                                </DropdownMenu>
                               </div>
                             </TableCell>
                           </TableRow>
