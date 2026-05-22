@@ -204,7 +204,7 @@ export default function StrategyUpdate({ fiveYearPlans, departments = [] }: Stra
             <div className="space-y-6">
                 {/* Plan and Department Selection */}
                 <div className="bg-white rounded-lg shadow p-6">
-                    <h2 className="text-lg font-semibold mb-4">Filter Options</h2>
+                    <h2 className="text-lg font-semibold mb-4">Strategy Plan Report</h2>
 
                     {/* Two-column layout: filters (left), chart (right) */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

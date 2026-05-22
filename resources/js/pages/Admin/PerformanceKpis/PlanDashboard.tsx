@@ -517,11 +517,11 @@ export default function PlanDashboard() {
 
     return (
         <AppLayout>
-            <Head title="Performance Plan Dashboard" />
+            <Head title="Create Annual Performance Dashboard" />
             <div className="p-4 space-y-4">
                 {/* Filters */}
                 <div className="p-4 bg-white rounded-lg shadow space-y-4">
-                    <h2 className="text-lg font-semibold">Filter Data</h2>
+                    <h2 className="text-lg font-semibold">Create Annual Performance Dashboard</h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                         {/* Five-Year Plan */}
                         <div>

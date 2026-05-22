@@ -119,12 +119,14 @@ export default function StrategyUpdate({ fiveYearPlans, departments = [] }: Stra
 
     return (
         <AppLayout>
-            <Head title="Strategy Plan Report" />
+            <Head title="Strategy Plan" />
 
             <div className="space-y-6">
+                {/* <h1 className="text-lg font-semibold mb-4">Strategy Plan</h1> */}
+
                 {/* Plan and Department Selection */}
                 <div className="bg-white rounded-lg shadow p-6">
-                    <h2 className="text-lg font-semibold mb-4">Filter Options</h2>
+                    <h2 className="text-lg font-semibold mb-4">Strategy Plan</h2>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         {/* Five-Year Plan Selector */}

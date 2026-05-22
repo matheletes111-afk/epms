@@ -212,9 +212,10 @@ export default function StrategyUpdate({ fiveYearPlans }) {
 
   return (
     <AppLayout>
-      <Head title="KPI List" />
+      <Head title="Strategy Progress Update" />
 
       <div className="p-6 space-y-6">
+        <h2 className="text-lg font-semibold mb-4">Create Strategy Plan</h2>
 
         {/* ====== LOWER DETAILED VIEW ====== */}
         <div className="bg-white rounded-lg shadow border">

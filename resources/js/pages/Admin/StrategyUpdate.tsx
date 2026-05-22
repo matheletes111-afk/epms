@@ -206,10 +206,12 @@ export default function StrategyUpdate({ fiveYearPlans }) {
 
   return (
     <AppLayout>
-      <Head title="KPI List" />
+      <Head title="Strategy Progress Update" />
 
       <div className="p-6 space-y-6">
         {/* Plan Selector */}
+        <h2 className="text-lg font-semibold mb-4">Strategy Progress Update</h2>
+
         <div className="bg-white p-4 rounded-lg shadow-sm border">
           <div className="flex flex-wrap items-center gap-2">
             <label htmlFor="fiveYearPlan" className="font-semibold">Five Year Plan:</label>

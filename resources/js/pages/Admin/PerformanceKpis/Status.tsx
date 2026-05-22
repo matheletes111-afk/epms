@@ -339,9 +339,9 @@ export default function PlanDashboard({
 
     return (
         <AppLayout>
-            <Head title="Performance Dashboard" />
+            <Head title="Annual Performance Status" />
     <div className="flex flex-col gap-6 p-4">
-        <h1 className="text-2xl font-bold">Performance Dashboard</h1>
+        <h1 className="text-2xl font-bold">Annual Performance Status</h1>
 
         {/* Filters Section */}
         <div className="bg-white p-4 rounded-lg shadow border space-y-4">

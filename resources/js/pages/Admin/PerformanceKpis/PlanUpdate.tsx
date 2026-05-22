@@ -223,9 +223,9 @@ export default function PlanDashboard({
 
     return (
         <AppLayout>
-            <Head title="Plan Update" />
+            <Head title="Regular Progress Update" />
             <div className="flex h-full flex-col gap-4 p-4">
-                <h1 className="text-2xl font-bold">Plan Update</h1>
+                <h1 className="text-2xl font-bold">Regular Progress Update</h1>
 
                 <div className="bg-white p-4 rounded-lg shadow border space-y-6">
     {/* Five-Year Plan and Financial Year Dropdowns */}

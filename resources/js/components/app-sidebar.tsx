@@ -62,7 +62,6 @@ const allNavItems: NavItem[] = [
         icon: List,
        
     },
-    { title: 'Strategic Plan Report', url: '/strategy-plans/report/generate', icon: List },
     { title: 'Performance Plan Report', url: '/performance-plans/report/generate', icon: List },
     {
         title: "National Integrity Assessment",

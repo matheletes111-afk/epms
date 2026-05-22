@@ -202,9 +202,9 @@ export default function PlanReviewApproval({
 
     return (
         <AppLayout>
-            <Head title="Plan Dashboard" />
+            <Head title="Performance Endorsement" />
             <div className="flex h-full flex-col gap-4 p-4">
-                <h1 className="text-2xl font-bold">Review Approval</h1>
+                <h1 className="text-2xl font-bold">Performance Endorsement</h1>
 
                 <div className="bg-white p-4 rounded-lg shadow border space-y-6">
     {/* Five-Year Plan, Financial Year, and Performance Review Type */}
