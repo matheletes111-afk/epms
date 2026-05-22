@@ -36,7 +36,7 @@ const allNavItems: NavItem[] = [
         icon: List,
         children: [
             { title: "Create Strategy Plan", url: "/create-strategy-plan", icon: List },
-            { title: "Strategy Plan", url: "/strategy-update", icon: List },
+            { title: "Strategy Plan", url: "/strategy-plans/report/generate", icon: List },
             { title: "Strategy Progress Update", url: "/strategy-update", icon: List },
             { title: 'Strategy Plan Report', url: '/strategy-plans/details-with-pie/generate', icon: List }
 
