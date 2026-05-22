@@ -11,7 +11,28 @@
       "Bash(npm run *)",
       "PowerShell(php artisan migrate:status)",
       "PowerShell(npm run *)",
-      "PowerShell(npx tsc --noEmit resources/js/pages/Admin/Users/Index.tsx)"
+      "PowerShell(npx tsc --noEmit resources/js/pages/Admin/Users/Index.tsx)",
+      "Bash(dir *)",
+      "PowerShell(php artisan tinker --execute=\"print_r\\(App\\\\Models\\\\Menu::all\\(\\)->toArray\\(\\)\\);\")",
+      "PowerShell(php artisan tinker --execute=\"print_r\\(App\\\\Models\\\\SubMenu::where\\('menu_id', 13\\)->get\\(\\)->toArray\\(\\)\\);\")",
+      "PowerShell(php artisan tinker --execute=\"print_r\\(App\\\\Models\\\\Permission::where\\('role_id', 4\\)->get\\(\\)->toArray\\(\\)\\);\")",
+      "PowerShell(php artisan tinker --execute=\"print_r\\(App\\\\Models\\\\Menu::where\\('menu_label', 'Strategy Management'\\)->first\\(\\)->toArray\\(\\)\\);\")",
+      "PowerShell(php artisan tinker --execute=\"print_r\\(App\\\\Models\\\\SubMenu::where\\('menu_id', 3\\)->get\\(\\)->toArray\\(\\)\\);\")",
+      "PowerShell(php artisan tinker --execute=\"print_r\\(App\\\\Models\\\\Permission::where\\('role_id', 4\\)->pluck\\('sub_menu_id'\\)->toArray\\(\\)\\);\")",
+      "PowerShell(php artisan tinker --execute=\"print_r\\(App\\\\Models\\\\SubMenu::whereIn\\('sub_menu_id', [1, 42, 43, 44]\\)->get\\(\\)->toArray\\(\\)\\);\")",
+      "PowerShell(php artisan tinker --execute=\"print_r\\(App\\\\Models\\\\Permission::where\\('role_id', 4\\)->first\\(\\)->toArray\\(\\)\\);\")",
+      "PowerShell(php artisan tinker --execute=\"print_r\\(App\\\\Models\\\\Menu::where\\('menu_id', 16\\)->first\\(\\)\\);\")",
+      "PowerShell(php artisan tinker --execute=\"print_r\\(App\\\\Models\\\\Menu::all\\(\\)->pluck\\('menu_id'\\)->toArray\\(\\)\\);\")",
+      "PowerShell(php artisan tinker --execute=\"print_r\\(App\\\\Models\\\\Permission::where\\('menu_id', 16\\)->get\\(\\)->toArray\\(\\)\\);\")",
+      "PowerShell(php artisan tinker --execute=\"DB::table\\('menus'\\)->where\\('menu_id', 16\\)->first\\(\\);\")",
+      "PowerShell(php artisan tinker --execute=\"print_r\\(DB::table\\('menus'\\)->get\\(\\)->toArray\\(\\)\\);\")",
+      "PowerShell(php artisan tinker --execute=\"print_r\\(DB::table\\('permissions'\\)->where\\('menu_id', 16\\)->get\\(\\)->toArray\\(\\)\\);\")",
+      "PowerShell(php artisan tinker --execute=\"print_r\\(DB::table\\('sub_menus'\\)->where\\('menu_id', 3\\)->get\\(\\)->toArray\\(\\)\\);\")",
+      "PowerShell(php artisan tinker --execute=\"print_r\\(DB::table\\('sub_menus'\\)->where\\('menu_id', 13\\)->get\\(\\)->toArray\\(\\)\\);\")",
+      "PowerShell(php artisan tinker --execute=\"print_r\\(DB::table\\('sub_menus'\\)->get\\(\\)->toArray\\(\\)\\);\")",
+      "PowerShell(php artisan tinker --execute=\"print_r\\(DB::table\\('permissions'\\)->where\\('role_id', 4\\)->get\\(\\)->toArray\\(\\)\\);\")",
+      "PowerShell(php artisan tinker --execute=\"DB::table\\('permissions'\\)->where\\('menu_id', 16\\)->delete\\(\\);\")",
+      "PowerShell(php artisan tinker --execute=\"print_r\\(DB::table\\('menus'\\)->pluck\\('menu_id'\\)->toArray\\(\\)\\);\")"
     ]
   }
 }

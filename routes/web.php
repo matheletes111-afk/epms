@@ -26,6 +26,7 @@ use App\Http\Controllers\Admin\PerformanceObjectiveController;
 use App\Http\Controllers\Admin\PerformanceStatusScaleController;
 use App\Http\Controllers\Admin\ResearchReportController;
 use App\Http\Controllers\Admin\ScopingStudiesController;
+use App\Http\Controllers\Admin\StrategyPlanCreateController;
 use App\Http\Controllers\Admin\StrategyReviewController;
 use App\Http\Controllers\Admin\StrategyUpdateController;
 use App\Http\Controllers\Admin\SubjectController;
@@ -89,6 +90,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('objectives', ObjectiveController::class);
     Route::resource('keyresults', KeyResultController::class);
     Route::resource('strategy-update', StrategyUpdateController::class);
+    Route::get('create-strategy-plan', [StrategyPlanCreateController::class, 'create'])->name('create-strategy-plan');
     Route::put('strategys-update/{id}', [StrategyUpdateController::class, 'updateStrategy'])->name('strategys.update');
     Route::put('strategys-review/{id}', [StrategyReviewController::class, 'updateStrategyReview'])->name('strategys.review.update');
     Route::get('strategy-review/{id}', [StrategyReviewController::class, 'show'])->name('strategys.review.show');

@@ -31,24 +31,26 @@ const allNavItems: NavItem[] = [
     { title: 'Users', url: '/users', icon: List },
 
     {
-        title: "Strategy",
+        title: "Strategy Management",
         url: "#",
         icon: List,
         children: [
-            { title: "Strategy Dashboard", url: "/strategy-update", icon: List },
-            { title: "Objectives", url: "/objectives", icon: List },
-            { title: "Key Results", url: "/keyresults", icon: List },
-            { title: "KPIs", url: "/kpis", icon: List },
+            { title: "Create Strategy Plan", url: "/create-strategy-plan", icon: List },
+            { title: "Strategy Plan", url: "/strategy-update", icon: List },
+            { title: "Strategy Progress Update", url: "/strategy-update", icon: List },
+            { title: 'Strategy Plan Report', url: '/strategy-plans/details-with-pie/generate', icon: List }
+
         ],
     },
     {
-        title: "Performance",
+        title: "Annual Performance Management",
         url: "#",
         icon: List,
         children: [
-            { title: "Performance Status", url: "/performance-status", icon: List },
-            { title: "Performance Plan", url: "/performance-dashboard", icon: List },
-            { title: "Plan View", url: "/performance-plans-approval", icon: List },
+            { title: "Create Annual Performance Dashboard ", url: "/performance-dashboard", icon: List },
+            { title: "View Annual Performance Dashboard", url: "/performance-plans-approval", icon: List },
+            { title: "Annual Performance Status", url: "/performance-status", icon: List },
+
         ],
     },
     {
@@ -62,7 +64,6 @@ const allNavItems: NavItem[] = [
         ],
     },
     { title: 'Strategic Plan Report', url: '/strategy-plans/report/generate', icon: List },
-    { title: 'Strategic Plan Report Details', url: '/strategy-plans/details-with-pie/generate', icon: List },
     { title: 'Performance Plan Report', url: '/performance-plans/report/generate', icon: List },
     { title: 'Performance Plan Report Details', url: '/performance-plans/details-with-pie/generate', icon: List },
 
