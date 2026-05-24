@@ -19,10 +19,21 @@ const breadcrumbs: BreadcrumbItem[] = [
   { title: 'Update Achievement', href: '/settings/appearance' },
 ];
 
-export default function StrategyUpdate({ fiveYearPlans }) {
-  const [selectedPlanId, setSelectedPlanId] = useState(
-    fiveYearPlans.length > 0 ? fiveYearPlans[0].five_year_plan_id : ""
-  );
+export default function StrategyUpdate({ fiveYearPlans, allFiveYearPlans, allFiscalYears, selectedFiveYearPlan, selectedFiscalYear }) {
+  const [selectedPlanId, setSelectedPlanId] = useState(selectedFiveYearPlan || (fiveYearPlans.length > 0 ? fiveYearPlans[0].five_year_plan_id : ""));
+  const [selectedFiscalYearId, setSelectedFiscalYearId] = useState(selectedFiscalYear || "");
+
+  // Reset fiscal year if plan changes
+  useEffect(() => {
+    setSelectedFiscalYearId("");
+  }, [selectedPlanId]);
+
+  const handleFilterChange = () => {
+    router.get(route('create-strategy-plan'), {
+      fiveyearplan: selectedPlanId,
+      fiscal_year: selectedFiscalYearId
+    });
+  };
   const [selectedTab, setSelectedTab] = useState<"objective" | "keyResult" | "kpi">("objective");
   const [selectedObjectiveId, setSelectedObjectiveId] = useState("");
   const [selectedKeyResultId, setSelectedKeyResultId] = useState("");
@@ -216,6 +227,40 @@ export default function StrategyUpdate({ fiveYearPlans }) {
 
       <div className="p-6 space-y-6">
         <h2 className="text-lg font-semibold mb-4">Create Strategy Plan</h2>
+
+        {/* Filters */}
+        <div className="flex gap-4 p-4 bg-white rounded-lg shadow border mb-6 items-end">
+          <div className="flex flex-col gap-2">
+            <label className="text-sm font-medium">Five Year Plan</label>
+            <select
+              value={selectedPlanId}
+              onChange={(e) => setSelectedPlanId(e.target.value)}
+              className="border rounded-md px-3 py-2 w-64"
+            >
+              {allFiveYearPlans.map((plan: any) => (
+                <option key={plan.five_year_plan_id} value={plan.five_year_plan_id}>
+                  {plan.five_year_plan_name}
+                </option>
+              ))}
+            </select>
+          </div>
+          {/* <div className="flex flex-col gap-2">
+            <label className="text-sm font-medium">Fiscal Year</label>
+            <select
+              value={selectedFiscalYearId}
+              onChange={(e) => setSelectedFiscalYearId(e.target.value)}
+              className="border rounded-md px-3 py-2 w-64"
+            >
+              <option value="">Select Fiscal Year</option>
+              {allFiscalYears.map((fy: any) => (
+                <option key={fy.fiscal_year_id} value={fy.fiscal_year_id}>
+                  {fy.fiscal_year}
+                </option>
+              ))}
+            </select>
+          </div> */}
+          <Button onClick={handleFilterChange}>Apply Filters</Button>
+        </div>
 
         {/* ====== LOWER DETAILED VIEW ====== */}
         <div className="bg-white rounded-lg shadow border">
