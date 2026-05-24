@@ -187,7 +187,7 @@ export default function PlanDashboard({
     })}
     className={`underline ${(!selectedPlanId || !selectedFinancialYearId) ? 'pointer-events-none opacity-50' : ''}`}
 >
-    Review
+    View
 </Link>
 
                                         </td>

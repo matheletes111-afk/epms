@@ -21,6 +21,7 @@ class PerformanceKpiUpdate extends Model
         'capital_budget_utilized',
         'current_budget_utilized',
         'remarks',
+        'achievement_description',
         'created_by',
         'created_on',
         'modified_by',

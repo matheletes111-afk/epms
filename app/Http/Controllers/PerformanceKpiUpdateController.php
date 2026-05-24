@@ -139,20 +139,21 @@ class PerformanceKpiUpdateController extends Controller
             'capital_budget_utilized' => 'nullable|numeric',
             'current_budget_utilized' => 'nullable|numeric',
             'remarks' => 'nullable|string|max:2000',
+            'achievement_description' => 'nullable|string',
         ]);
-    
+
         // Handle file upload
         $filePath = null;
         if ($request->hasFile('mov_file')) {
             $filePath = $request->file('mov_file')->store('mov_files');
         }
-    
+
         // Check if an update already exists for this KPI
         $existingUpdate = PerformanceKpiUpdate::where('performance_kpi_id', $kpiId)
         ->where('created_by', auth()->id())
         ->orderBy('created_on', 'desc')  // Changed from created_at to created_on
         ->first();
-    
+
         if ($existingUpdate) {
             // Update existing record
             $existingUpdate->update([
@@ -163,10 +164,11 @@ class PerformanceKpiUpdateController extends Controller
                 'capital_budget_utilized' => $validated['capital_budget_utilized'],
                 'current_budget_utilized' => $validated['current_budget_utilized'],
                 'remarks' => $validated['remarks'],
+                'achievement_description' => $validated['achievement_description'] ?? null,
                 'modified_by' => auth()->id(),
                 'modified_on' => now(),
             ]);
-            
+
             $message = 'KPI update modified successfully!';
         } else {
             // Create new update record
@@ -178,6 +180,7 @@ class PerformanceKpiUpdateController extends Controller
                 'capital_budget_utilized' => $validated['capital_budget_utilized'],
                 'current_budget_utilized' => $validated['current_budget_utilized'],
                 'remarks' => $validated['remarks'],
+                'achievement_description' => $validated['achievement_description'] ?? null,
                 'created_by' => auth()->id(),
                 'created_on' => now(),
             ]);

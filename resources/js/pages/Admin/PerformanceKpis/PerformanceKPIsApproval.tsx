@@ -132,7 +132,7 @@ export default function PerformanceKPIsApproval() {
                                             Approved Budget (Nu. Million)
                                         </th>
                                         <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                            Status
+                                            Created On
                                         </th>
                                         <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                                             Progress
@@ -146,8 +146,8 @@ export default function PerformanceKPIsApproval() {
                                     {objectives.map((objective) => (
                                         <tr key={objective.performance_objective_id}>
                                             {/* Strategy Key Result (Objective) */}
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                                {truncateText(objective.strategy_key_result?.key_result, 5)}
+                                            <td className="px-6 py-4 text-sm text-gray-900">
+                                                {objective.strategy_key_result?.key_result}
                                             </td>
 
                                             {/* Key Results */}
@@ -168,7 +168,7 @@ export default function PerformanceKPIsApproval() {
                                                                 {truncateText(kpi.key_performance_indicator, 5)}
                                                             </div>
                                                             <div className="text-xs text-gray-600">
-                                                                Weight: {kpi.kpi_weightage}% | Target: {truncateText(kpi.target_value, 3)} | Baseline: {truncateText(kpi.base_line_value, 3)}
+                                                                Weight: {kpi.kpi_weightage}% | Target: {kpi.target_value} ({kpi.target_description}) | Baseline: {kpi.base_line_value} ({kpi.baseline_description})
                                                             </div>
                                                         </div>
                                                     ))
@@ -176,11 +176,12 @@ export default function PerformanceKPIsApproval() {
                                             </td>
 
                                             {/* Performance Standard */}
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                            <td className="px-6 py-4 text-sm text-gray-500">
                                                 {objective.performance_key_results?.map((keyResult) =>
                                                     keyResult.performance_kpis?.map((kpi) => (
                                                         <div key={kpi.performance_kpis_id} className="text-xs text-gray-600 mb-2">
-                                                            {truncateText(kpi.base_line_value, 3)} | {truncateText(kpi.target_value, 3)}
+                                                            <strong>Baseline:</strong> {kpi.base_line_value} {kpi.baseline_description ? `(${kpi.baseline_description})` : ''} <br />
+                                                            <strong>Target:</strong> {kpi.target_value} {kpi.target_description ? `(${kpi.target_description})` : ''}
                                                         </div>
                                                     ))
                                                 )}
@@ -210,11 +211,22 @@ export default function PerformanceKPIsApproval() {
                                             </td>
 
                                             {/* Status - Now showing KPI status instead of objective status */}
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                            {/* <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                                 {objective.performance_key_results?.map((keyResult) =>
                                                     keyResult.performance_kpis?.map((kpi) => (
                                                         <div key={kpi.performance_kpis_id} className="mb-2">
                                                             <StatusBadge status={kpi.review_status || 'Pending'} />
+                                                        </div>
+                                                    ))
+                                                )}
+                                            </td> */}
+
+                                              {/* Status - Now showing KPI status instead of objective status */}
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                {objective.performance_key_results?.map((keyResult) =>
+                                                    keyResult.performance_kpis?.map((kpi) => (
+                                                        <div key={kpi.performance_kpis_id} className="mb-2">
+                                                            <StatusBadge status={kpi.created_on || 'Pending'} />
                                                         </div>
                                                     ))
                                                 )}
@@ -249,7 +261,7 @@ export default function PerformanceKPIsApproval() {
                                                                     )}
                                                                     disabled={kpi.review_status === 'approved'}
                                                                 >
-                                                                    {kpi.review_status === 'approved' ? 'Approved' : 'Review'}
+                                                                    {kpi.review_status === 'approved' ? 'Approved' : 'View'}
                                                                      {/* {kpi.performance_kpis_id}{department_id}{division_id}{plan_id}{financial_year_id} */}
                                                                 </Button>
                                                             </div>

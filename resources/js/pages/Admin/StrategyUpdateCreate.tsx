@@ -7,33 +7,16 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
 import { Button } from '@/components/ui/button';
-import { Pencil, Plus, Trash, RefreshCw, Eye, X, MoreVerticalIcon } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Pencil, Plus, Trash, RefreshCw, Eye, X } from "lucide-react";
 
 const breadcrumbs: BreadcrumbItem[] = [
   { title: 'Update Achievement', href: '/settings/appearance' },
 ];
 
-export default function StrategyUpdate({ fiveYearPlans, allFiveYearPlans, allFiscalYears, selectedFiveYearPlan, selectedFiscalYear }) {
-  const [selectedPlanId, setSelectedPlanId] = useState(selectedFiveYearPlan || (fiveYearPlans.length > 0 ? fiveYearPlans[0].five_year_plan_id : ""));
-  const [selectedFiscalYearId, setSelectedFiscalYearId] = useState(selectedFiscalYear || "");
-
-  // Reset fiscal year if plan changes
-  useEffect(() => {
-    setSelectedFiscalYearId("");
-  }, [selectedPlanId]);
-
-  const handleFilterChange = () => {
-    router.get(route('create-strategy-plan'), {
-      fiveyearplan: selectedPlanId,
-      fiscal_year: selectedFiscalYearId
-    });
-  };
+export default function StrategyUpdate({ fiveYearPlans }) {
+  const [selectedPlanId, setSelectedPlanId] = useState(
+    fiveYearPlans.length > 0 ? fiveYearPlans[0].five_year_plan_id : ""
+  );
   const [selectedTab, setSelectedTab] = useState<"objective" | "keyResult" | "kpi">("objective");
   const [selectedObjectiveId, setSelectedObjectiveId] = useState("");
   const [selectedKeyResultId, setSelectedKeyResultId] = useState("");
@@ -223,44 +206,172 @@ export default function StrategyUpdate({ fiveYearPlans, allFiveYearPlans, allFis
 
   return (
     <AppLayout>
-      <Head title="Strategy Progress Update" />
+      <Head title="KPI List" />
 
       <div className="p-6 space-y-6">
-        <h2 className="text-lg font-semibold mb-4">Create Strategy Plan</h2>
-
-        {/* Filters */}
-        <div className="flex gap-4 p-4 bg-white rounded-lg shadow border mb-6 items-end">
-          <div className="flex flex-col gap-2">
-            <label className="text-sm font-medium">Five Year Plan</label>
+        {/* Plan Selector */}
+        <div className="bg-white p-4 rounded-lg shadow-sm border">
+          <div className="flex flex-wrap items-center gap-2">
+            <label htmlFor="fiveYearPlan" className="font-semibold">Five Year Plan:</label>
             <select
+              id="fiveYearPlan"
+              className="border px-3 py-2 rounded-md w-full sm:w-auto"
               value={selectedPlanId}
               onChange={(e) => setSelectedPlanId(e.target.value)}
-              className="border rounded-md px-3 py-2 w-64"
             >
-              {allFiveYearPlans.map((plan: any) => (
+              {fiveYearPlans.map((plan: any) => (
                 <option key={plan.five_year_plan_id} value={plan.five_year_plan_id}>
                   {plan.five_year_plan_name}
                 </option>
               ))}
             </select>
           </div>
-          {/* <div className="flex flex-col gap-2">
-            <label className="text-sm font-medium">Fiscal Year</label>
-            <select
-              value={selectedFiscalYearId}
-              onChange={(e) => setSelectedFiscalYearId(e.target.value)}
-              className="border rounded-md px-3 py-2 w-64"
-            >
-              <option value="">Select Fiscal Year</option>
-              {allFiscalYears.map((fy: any) => (
-                <option key={fy.fiscal_year_id} value={fy.fiscal_year_id}>
-                  {fy.fiscal_year}
-                </option>
-              ))}
-            </select>
-          </div> */}
-          <Button onClick={handleFilterChange}>Apply Filters</Button>
         </div>
+
+        {/* ====== UPPER MAIN KPI TABLE ====== */}
+        {/* <div className="bg-white p-4 rounded-lg shadow-sm border">
+          <h2 className="text-lg font-bold mb-4">Strategy Overview</h2>
+          <div className="overflow-x-auto">
+            <Table className="min-w-[800px]">
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="whitespace-pre-wrap break-words">Objective</TableHead>
+                  <TableHead className="whitespace-pre-wrap break-words">Key Results</TableHead>
+                  <TableHead className="whitespace-pre-wrap break-words">KPI</TableHead>
+                  <TableHead className="whitespace-pre-wrap break-words">Performance Standard</TableHead>
+                  <TableHead className="whitespace-pre-wrap break-words">Achievement</TableHead>
+                  <TableHead className="whitespace-pre-wrap break-words">Remarks</TableHead>
+                  <TableHead>Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {selectedPlan && selectedPlan.objectives && selectedPlan.objectives.length > 0 ? (
+                  selectedPlan.objectives.map((objective: any) => (
+                    <React.Fragment key={objective.id}>
+                      {(objective.key_results || []).flatMap((kr: any) =>
+                        (kr.kpis || []).map((kpi: any, kpiIndex: number) => {
+                          const achievedStatus = kpi.strategy_update?.[0]?.achieved_status || 0;
+                          return (
+                            <TableRow
+                              key={`${objective.id}-${kr.id}-${kpi.id}-${kpiIndex}`}
+                              className={`${statusClasses[achievedStatus] || ''}`}
+                            >
+                              <TableCell className="whitespace-pre-wrap break-words group">
+                                {truncateByWords(objective.objective, 5)}
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => handleViewFullContent(objective.objective, "Objective")}
+                                  className="opacity-70 group-hover:opacity-100 transition-opacity ml-2 flex-shrink-0"
+                                  title="View full content"
+                                >
+                                  <Eye className="w-3 h-3" />
+                                </Button>
+                              </TableCell>
+                              <TableCell className="whitespace-pre-wrap break-words group">
+                                {truncateByWords(kr.key_result, 5)}
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => handleViewFullContent(kr.key_result, "Key Result")}
+                                  className="opacity-70 group-hover:opacity-100 transition-opacity ml-2 flex-shrink-0"
+                                  title="View full content"
+                                >
+                                  <Eye className="w-3 h-3" />
+                                </Button>
+                              </TableCell>
+                              <TableCell className="whitespace-pre-wrap break-words group">
+                                {truncateByWords(kpi.kpi, 5)}
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => handleViewFullContent(kpi.kpi, "KPI")}
+                                  className="opacity-70 group-hover:opacity-100 transition-opacity ml-2 flex-shrink-0"
+                                  title="View full content"
+                                >
+                                  <Eye className="w-3 h-3" />
+                                </Button>
+                              </TableCell>
+                              <TableCell className="whitespace-pre-wrap break-words">
+                                {kpi.baseline} | {kpi.target}
+                              </TableCell>
+                              <TableCell className="whitespace-pre-wrap break-words">
+                                {kpi.strategy_update?.length > 0
+                                  ? `${kpi.strategy_update[0].achieved_value} (${statusLabel(achievedStatus)})`
+                                  : "N/A"}
+                              </TableCell>
+                              <TableCell className="whitespace-pre-wrap break-words group">
+                                {kpi.strategy_update?.length > 0
+                                  ? truncateByWords(kpi.strategy_update[0].update_remarks, 5)
+                                  : "No Achievement"}
+                                {kpi.strategy_update?.length > 0 && (
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => handleViewFullContent(kpi.strategy_update[0].update_remarks, "Remarks")}
+                                    className="opacity-70 group-hover:opacity-100 transition-opacity ml-2 flex-shrink-0"
+                                    title="View full content"
+                                  >
+                                    <Eye className="w-3 h-3" />
+                                  </Button>
+                                )}
+                              </TableCell>
+                              <TableCell>
+                                <div className="flex flex-wrap gap-2">
+                                  <Link href={route('strategy-update.show', kpi.id)}>
+                                    <Button variant="link" className="px-1">Update</Button>
+                                  </Link>
+                                  <Link href={route('strategys.review.show', kpi.id)}>
+                                    <Button variant="link" className="px-1">Review</Button>
+                                  </Link>
+                                </div>
+                              </TableCell>
+                            </TableRow>
+                          );
+                        })
+                      )}
+                    </React.Fragment>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={7} className="text-center">No Objectives for this plan</TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </div> */}
+
+        {/* Modal for displaying full content */}
+        {showModal && selectedCell && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+            <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[80vh] overflow-hidden">
+              <div className="flex justify-between items-center p-4 border-b">
+                <h3 className="text-lg font-semibold">Full Content: {selectedCell.columnName}</h3>
+                <button
+                  onClick={() => setShowModal(false)}
+                  className="text-gray-500 hover:text-gray-700 transition-colors"
+                  aria-label="Close"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <div className="p-4 overflow-y-auto max-h-[60vh]">
+                <div className="whitespace-pre-wrap break-words text-sm bg-gray-50 p-4 rounded">
+                  {selectedCell.content}
+                </div>
+                <div className="mt-2 text-xs text-gray-500">
+                  Word count: {countWords(selectedCell.content)}
+                </div>
+              </div>
+              <div className="p-4 border-t flex justify-end">
+                <Button onClick={() => setShowModal(false)}>
+                  Close
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* ====== LOWER DETAILED VIEW ====== */}
         <div className="bg-white rounded-lg shadow border">
@@ -340,7 +451,7 @@ export default function StrategyUpdate({ fiveYearPlans, allFiveYearPlans, allFis
                             )}
                           </TableCell>
                           <TableCell>
-                            <div className="flex flex-wrap gap-2 items-center">
+                            <div className="flex flex-wrap gap-2">
                               <Link href={route('objectives.edit', obj.id)}>
                                 <Button variant="link" className="px-1 flex items-center gap-1">
                                   <Pencil size={14} />
@@ -354,23 +465,6 @@ export default function StrategyUpdate({ fiveYearPlans, allFiveYearPlans, allFis
                               >
                                 <Trash className="w-4 h-4 text-gray-500" />
                               </button>
-                              <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                  <Button variant="ghost" className="h-8 w-8 p-0">
-                                    <MoreVerticalIcon className="h-4 w-4" />
-                                  </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end">
-                                  <DropdownMenuItem
-                                    onClick={() => {
-                                      setSelectedTab("keyResult");
-                                      setSelectedObjectiveId(obj.id);
-                                    }}
-                                  >
-                                    View Key Results
-                                  </DropdownMenuItem>
-                                </DropdownMenuContent>
-                              </DropdownMenu>
                             </div>
                           </TableCell>
                         </TableRow>
@@ -484,7 +578,7 @@ export default function StrategyUpdate({ fiveYearPlans, allFiveYearPlans, allFis
                               )}
                             </TableCell>
                             <TableCell>
-                              <div className="flex flex-wrap gap-2 items-center">
+                              <div className="flex flex-wrap gap-2">
                                 <Link href={route('keyresults.edit', kr.id)}>
                                   <Button variant="link" className="px-1 flex items-center gap-1">
                                     <Pencil size={14} />
@@ -498,24 +592,6 @@ export default function StrategyUpdate({ fiveYearPlans, allFiveYearPlans, allFis
                                 >
                                   <Trash className="w-4 h-4 text-gray-500" />
                                 </button>
-                                <DropdownMenu>
-                                  <DropdownMenuTrigger asChild>
-                                    <Button variant="ghost" className="h-8 w-8 p-0">
-                                      <MoreVerticalIcon className="h-4 w-4" />
-                                    </Button>
-                                  </DropdownMenuTrigger>
-                                  <DropdownMenuContent align="end">
-                                    <DropdownMenuItem
-                                      onClick={() => {
-                                        setSelectedTab("kpi");
-                                        setSelectedObjectiveId(kr.objective_id);
-                                        setSelectedKeyResultId(kr.id);
-                                      }}
-                                    >
-                                      View KPIs
-                                    </DropdownMenuItem>
-                                  </DropdownMenuContent>
-                                </DropdownMenu>
                               </div>
                             </TableCell>
                           </TableRow>

@@ -96,7 +96,9 @@ export default function PerformanceKpiForm({
         kpi_description: performanceKpi?.kpi_description || '',
         kpi_weightage: performanceKpi?.kpi_weightage || 0,
         base_line_value: performanceKpi?.base_line_value || '',
+        baseline_description: performanceKpi?.baseline_description || '',
         target_value: performanceKpi?.target_value || '',
+        target_description: performanceKpi?.target_description || '',
         trend_value_outstanding: performanceKpi?.trend_value_outstanding || 0,
         trend_value_very_good: performanceKpi?.trend_value_very_good || 0,
         trend_value_good: performanceKpi?.trend_value_good || 0,
@@ -402,6 +404,20 @@ export default function PerformanceKpiForm({
           <InputError message={errors.base_line_value} />
         </div>
 
+        {/* Baseline Description */}
+        <div className="space-y-2">
+          <Label htmlFor="baseline_description">Base Line Description</Label>
+          <Input
+            id="baseline_description"
+            type="text"
+            value={data.baseline_description}
+            onChange={(e) => setData('baseline_description', e.target.value)}
+            placeholder="Enter base line description"
+            disabled={processing}
+          />
+          <InputError message={errors.baseline_description} />
+        </div>
+
         {/* Target Value */}
         <div className="space-y-2">
           <Label htmlFor="target_value">Target Value</Label>
@@ -415,6 +431,20 @@ export default function PerformanceKpiForm({
             disabled={processing}
           />
           <InputError message={errors.target_value} />
+        </div>
+
+        {/* Target Description */}
+        <div className="space-y-2">
+          <Label htmlFor="target_description">Target Description</Label>
+          <Input
+            id="target_description"
+            type="text"
+            value={data.target_description}
+            onChange={(e) => setData('target_description', e.target.value)}
+            placeholder="Enter target description"
+            disabled={processing}
+          />
+          <InputError message={errors.target_description} />
         </div>
 
         {/* Trend Values */}
