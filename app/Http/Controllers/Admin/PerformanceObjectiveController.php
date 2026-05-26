@@ -278,7 +278,7 @@ class PerformanceObjectiveController extends Controller
     {
         $performanceObjective->delete();
 
-        return redirect()->route('performance.dashboard.objectives.index')
+        return redirect()->route('performance.dashboard.index')
             ->with('success', 'Performance Objective deleted successfully!');
     }
 

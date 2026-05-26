@@ -41,7 +41,7 @@ class ObjectiveController extends Controller
 
         Objectives::create($validated);
 
-        return redirect()->route('strategy-update.index')
+        return redirect()->route('create-strategy-plan')
             ->with('success', 'Objective added successfully!');
     }
 
