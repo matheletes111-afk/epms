@@ -102,8 +102,8 @@ export default function Index({ performanceObjectives }: PerformanceObjectivesPr
                                 performanceObjectives.map((objective: PerformanceObjective) => (
                                     <tr key={objective.performance_objective_id} className="border-t hover:bg-gray-50 relative">
                                         <td className="px-4 py-2 font-medium">{objective.performance_objective_id}</td>
-                                        <td className="px-4 py-2">{objective.five_year_plan?.five_year_plan_name}</td>
-                                        <td className="px-4 py-2">{objective.financial_year?.fiscal_year}</td>
+                                        <td className="px-4 py-2">{objective.five_year_plan?.five_year_plan_name || 'N/A'}</td>
+                                        <td className="px-4 py-2">{objective.financial_year?.fiscal_year || 'N/A'}</td>
                                         <td className="px-4 py-2">{truncateText(objective.strategy_key_result?.key_result || '', 5)}</td>
                                         <td className="px-4 py-2">{truncateText(objective.objective_description || '', 5)}</td>
                                         <td className="px-4 py-2 flex justify-end space-x-3">

@@ -86,6 +86,17 @@ class KeyResultController extends Controller
         // Create KeyResult and store its instance
         $keyResult = KeyResult::create($validated);
 
+        // Auto-create PerformanceObjective
+        \App\Models\PerformanceObjective::create([
+            'strategy_key_results_id' => $keyResult->id,
+            'five_year_plan_id' => $validated['five_year_plan'],
+            'department_id' => $res_depart[0] ?? null,
+            'division_id' => 0, // Added to satisfy DB requirement
+            'financial_year_id' => 0, // Added to satisfy DB requirement
+            'created_by' => auth()->id(),
+            'created_on' => now(),
+        ]);
+
         // Save department-wise data
         foreach ($keyresult_department as $item) {
             KeyResultDepartment::create([

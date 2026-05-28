@@ -156,8 +156,9 @@ class PerformanceDashboardController extends Controller
 
         switch ($tab) {
             case 'objectives':
-                $query = PerformanceObjective::with(['department', 'division', 'financialYear','strategyKeyResult']);
+                $query = PerformanceObjective::with(['department', 'division', 'financialYear', 'strategyKeyResult']);
                 $this->applyCommonFilters($query, $request, 'objective');
+                $query->orWhere('financial_year_id', 0);
                 return $query->get();
 
             case 'keyresults':

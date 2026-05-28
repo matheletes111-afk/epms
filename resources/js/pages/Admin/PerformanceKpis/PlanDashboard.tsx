@@ -545,7 +545,7 @@ export default function PlanDashboard() {
                             <select
                                 value={filters.fiscalYearId}
                                 onChange={(e) => handleFilterChange('fiscalYearId', e.target.value)}
-                                disabled={!filters.planId || isLoadingYears || isLoading}
+                                disabled={!filters.planId || isLoadingYears || isLoading || activeTab === 'objectives'}
                                 className="w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                             >
                                 <option value="">Select Year</option>
@@ -563,7 +563,7 @@ export default function PlanDashboard() {
                             <select
                                 value={filters.departmentId}
                                 onChange={(e) => handleFilterChange('departmentId', e.target.value)}
-                                disabled={isLoading}
+                                disabled={isLoading || activeTab === 'objectives'}
                                 className="w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                             >
                                 <option value="">Select Department</option>
@@ -579,7 +579,7 @@ export default function PlanDashboard() {
                             <select
                                 value={filters.divisionId}
                                 onChange={(e) => handleFilterChange('divisionId', e.target.value)}
-                                disabled={!filters.departmentId || isLoadingDivisions || isLoading}
+                                disabled={!filters.departmentId || isLoadingDivisions || isLoading || activeTab === 'objectives'}
                                 className="w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                             >
                                 <option value="">Select Division</option>
@@ -665,11 +665,13 @@ export default function PlanDashboard() {
                                 <h2 className="text-lg font-semibold">
                                     {activeTab.charAt(0).toUpperCase() + activeTab.slice(1)}
                                 </h2>
-                                <Link href={route(tableConfig[activeTab].createRoute)}>
-                                    <Button variant="outline" className="flex items-center gap-2" disabled={isLoading}>
-                                        <Plus className="w-4 h-4" /> Add New
-                                    </Button>
-                                </Link>
+                                {activeTab !== 'objectives' && (
+                                    <Link href={route(tableConfig[activeTab].createRoute)}>
+                                        <Button variant="outline" className="flex items-center gap-2" disabled={isLoading}>
+                                            <Plus className="w-4 h-4" /> Add New
+                                        </Button>
+                                    </Link>
+                                )}
                             </div>
 
                             {/* Active filter info */}
