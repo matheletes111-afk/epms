@@ -22,6 +22,7 @@ class PerformanceObjective extends Model
     protected $fillable = [
         'strategy_key_results_id',
         'department_id',
+        'responsible_departments',
         'division_id',
         'five_year_plan_id',
         'financial_year_id',
@@ -32,6 +33,10 @@ class PerformanceObjective extends Model
         'updated_on',
         'created_by',
         'created_on',
+    ];
+
+    protected $casts = [
+        'responsible_departments' => 'array',
     ];
 
     // Relationships

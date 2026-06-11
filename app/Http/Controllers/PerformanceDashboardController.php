@@ -159,7 +159,23 @@ class PerformanceDashboardController extends Controller
                 $query = PerformanceObjective::with(['department', 'division', 'financialYear', 'strategyKeyResult']);
                 $this->applyCommonFilters($query, $request, 'objective');
                 $query->orWhere('financial_year_id', 0);
-                return $query->get();
+                
+                $objectives = $query->get();
+                $allDepartments = MstDepartment::pluck('department_name', 'department_id')->toArray();
+                
+                $objectives->transform(function($obj) use ($allDepartments) {
+                    if ($obj->responsible_departments && is_array($obj->responsible_departments)) {
+                        $names = array_map(function($id) use ($allDepartments) {
+                            return $allDepartments[$id] ?? 'Unknown';
+                        }, $obj->responsible_departments);
+                        $obj->responsible_department_names = implode(', ', $names);
+                    } else {
+                        $obj->responsible_department_names = $obj->department->department_name ?? '-';
+                    }
+                    return $obj;
+                });
+                
+                return $objectives;
 
             case 'keyresults':
                 $query = PerformanceKeyresult::with(['PerformanceObjective', 'financialYear']);

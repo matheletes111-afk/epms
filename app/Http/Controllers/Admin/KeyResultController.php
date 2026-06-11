@@ -91,6 +91,7 @@ class KeyResultController extends Controller
             'strategy_key_results_id' => $keyResult->id,
             'five_year_plan_id' => $validated['five_year_plan'],
             'department_id' => $res_depart[0] ?? null,
+            'responsible_departments' => $res_depart,
             'division_id' => 0, // Added to satisfy DB requirement
             'financial_year_id' => 0, // Added to satisfy DB requirement
             'created_by' => auth()->id(),

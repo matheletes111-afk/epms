@@ -431,7 +431,7 @@ export default function PlanDashboard() {
     const objectivesRows = objectives.map((obj: any) => ({
         id: obj.performance_objective_id,
         Objective: obj.strategy_key_result?.key_result || '-',
-        Department: obj.department?.department_name || '-',
+        Department: obj.responsible_department_names || '-',
         Division: obj.division?.division_name || '-',
         Status: obj.review_status || '-',
     }));

@@ -192,6 +192,7 @@ class PerformanceObjectiveController extends Controller
             'five_year_plan_id' => $validated['five_year_plan_id'],
             'financial_year_id' => $validated['fiscal_year_id'],
             'department_id' => (string)$validated['department_id'],
+            'responsible_departments' => [(string)$validated['department_id']],
             'division_id' => $validated['division_id'] ?? null,
             'review_status' => 1,
             'created_by' => auth()->id(),
