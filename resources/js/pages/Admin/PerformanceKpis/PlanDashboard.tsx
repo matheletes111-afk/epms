@@ -540,22 +540,24 @@ export default function PlanDashboard() {
                         </div>
 
                         {/* Financial Year */}
-                        <div>
-                            <Label>Financial Year</Label>
-                            <select
-                                value={filters.fiscalYearId}
-                                onChange={(e) => handleFilterChange('fiscalYearId', e.target.value)}
-                                disabled={!filters.planId || isLoadingYears || isLoading || activeTab === 'objectives'}
-                                className="w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                            >
-                                <option value="">Select Year</option>
-                                {financialYears.map((year: any) => (
-                                    <option key={year.fiscal_year_id} value={year.fiscal_year_id}>
-                                        {year.fiscal_year}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
+                        {activeTab !== 'objectives' && (
+                            <div>
+                                <Label>Financial Year</Label>
+                                <select
+                                    value={filters.fiscalYearId}
+                                    onChange={(e) => handleFilterChange('fiscalYearId', e.target.value)}
+                                    disabled={!filters.planId || isLoadingYears || isLoading}
+                                    className="w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                >
+                                    <option value="">Select Year</option>
+                                    {financialYears.map((year: any) => (
+                                        <option key={year.fiscal_year_id} value={year.fiscal_year_id}>
+                                            {year.fiscal_year}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                        )}
 
                         {/* Department */}
                         <div>
@@ -563,7 +565,7 @@ export default function PlanDashboard() {
                             <select
                                 value={filters.departmentId}
                                 onChange={(e) => handleFilterChange('departmentId', e.target.value)}
-                                disabled={isLoading || activeTab === 'objectives'}
+                                disabled={isLoading}
                                 className="w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                             >
                                 <option value="">Select Department</option>
@@ -579,7 +581,7 @@ export default function PlanDashboard() {
                             <select
                                 value={filters.divisionId}
                                 onChange={(e) => handleFilterChange('divisionId', e.target.value)}
-                                disabled={!filters.departmentId || isLoadingDivisions || isLoading || activeTab === 'objectives'}
+                                disabled={!filters.departmentId || isLoadingDivisions || isLoading}
                                 className="w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                             >
                                 <option value="">Select Division</option>
@@ -666,7 +668,11 @@ export default function PlanDashboard() {
                                     {activeTab.charAt(0).toUpperCase() + activeTab.slice(1)}
                                 </h2>
                                 {activeTab !== 'objectives' && (
-                                    <Link href={route(tableConfig[activeTab].createRoute)}>
+                                    <Link href={route(tableConfig[activeTab].createRoute, {
+                                        plan_id: filters.planId,
+                                        objective_id: activeTab === 'keyresults' ? filters.objectiveId : undefined,
+                                        performance_objective_id: activeTab === 'kpis' ? filters.objectiveId : undefined,
+                                    })}>
                                         <Button variant="outline" className="flex items-center gap-2" disabled={isLoading}>
                                             <Plus className="w-4 h-4" /> Add New
                                         </Button>

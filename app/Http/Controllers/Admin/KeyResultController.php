@@ -23,13 +23,17 @@ class KeyResultController extends Controller
     }
 
 
-    public function create()
+    public function create(Request $request)
     {
         $fiveyearPlans = FiveYearPlan::select('five_year_plan_id as id', 'five_year_plan_name')
             ->withCount('objectives')
             ->get();
 
-        $initialPlanId = $fiveyearPlans->first()->id ?? null;
+        // Get plan_id from request or fallback to the first plan
+        $initialPlanId = $request->query('plan_id') ?? ($fiveyearPlans->first()->id ?? null);
+        
+        // Get objective_id from request
+        $initialObjectiveId = $request->query('objective_id');
 
         // Get departments and format them for the select dropdown
         $departments = MstDepartment::select('department_id as value', 'department_name as label')
@@ -49,6 +53,7 @@ class KeyResultController extends Controller
             'objectives' => $objectives,
             'fiveyearPlans' => $fiveyearPlans,
             'initialPlanId' => $initialPlanId,
+            'initialObjectiveId' => $initialObjectiveId,
             'departments' => $departments // Pass formatted department options
         ]);
     }

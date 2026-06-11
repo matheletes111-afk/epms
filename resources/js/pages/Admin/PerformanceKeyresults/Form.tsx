@@ -20,6 +20,8 @@ export default function PerformanceKeyresultForm({
     fiveYearPlans,
     initialFinancialYears,
     initialKeyResults,
+    initialPerformanceObjectiveId = '',
+    initialPlanId = '',
     isEditing,
 }) {
     const [filteredKeyResults, setFilteredKeyResults] = useState(initialKeyResults);
@@ -30,12 +32,22 @@ export default function PerformanceKeyresultForm({
     });
 
     const { data, setData, post, put, processing, errors } = useForm({
-        performance_objectives_id: performanceKeyResult?.performance_objectives_id || performanceObjective?.id || '',
-        five_year_plan_id: performanceKeyResult?.performance_objective?.five_year_plan_id || '',
+        performance_objectives_id: performanceKeyResult?.performance_objectives_id || performanceObjective?.id || initialPerformanceObjectiveId || '',
+        five_year_plan_id: performanceKeyResult?.performance_objective?.five_year_plan_id || initialPlanId || '',
         fiscal_year_id: performanceKeyResult?.fiscal_year_id || '',
         key_result: performanceKeyResult?.key_result || performanceObjective?.key_result || '',
         key_result_description: performanceKeyResult?.key_result_description || '',
     });
+
+    // Handle initial performance objective population when key results are loaded
+    useEffect(() => {
+        if (initialPerformanceObjectiveId && !data.performance_objectives_id && filteredKeyResults.length > 0) {
+            const exists = filteredKeyResults.some(kr => kr.id.toString() === initialPerformanceObjectiveId.toString());
+            if (exists) {
+                setData('performance_objectives_id', initialPerformanceObjectiveId.toString());
+            }
+        }
+    }, [filteredKeyResults, initialPerformanceObjectiveId]);
 
     useEffect(() => {
         if (data.five_year_plan_id) {

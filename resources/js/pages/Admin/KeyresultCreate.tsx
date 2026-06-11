@@ -43,6 +43,7 @@ export default function KeyresultCreate({
     objectives,
     fiveyearPlans,
     initialPlanId,
+    initialObjectiveId = '',
     departments = [],
     responsible_department_data = []
 }: {
@@ -50,6 +51,7 @@ export default function KeyresultCreate({
     objectives: { data: Objective[] };
     fiveyearPlans: FiveYearPlan[];
     initialPlanId: number;
+    initialObjectiveId?: string | number;
     departments: any[];
     responsible_department_data: any[];
 }) {
@@ -60,7 +62,7 @@ export default function KeyresultCreate({
 
     const { data, setData, post, put, processing, errors } = useForm({
         five_year_plan: keyresult?.five_year_plan || initialPlanId || '',
-        objective_id: keyresult?.objective_id || '',
+        objective_id: keyresult?.objective_id || initialObjectiveId || '',
         key_result: keyresult?.key_result || '',
         key_result_desc: keyresult?.key_result_desc || '',
         responsible_department_data: responsible_department_data || [],

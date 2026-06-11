@@ -84,7 +84,7 @@ class PerformanceDashboardController extends Controller
         return Inertia::render('Admin/PerformanceKpis/PlanDashboard', array_merge($filterOptions, [
             'tab' => $tab,
             Str::plural($tab) => $data,
-            'filters' => $request->only(['planId', 'fiscalYearId', 'departmentId', 'divisionId']),
+            'filters' => $request->only(['planId', 'fiscalYearId', 'departmentId', 'divisionId', 'objectiveId', 'keyResultId']),
             'hasFilters' => true
         ]));
     }
@@ -145,7 +145,7 @@ class PerformanceDashboardController extends Controller
         return Inertia::render('Admin/PerformanceKpis/PlanDashboard', array_merge($filterOptions, [
             'tab' => $tab,
             Str::plural($tab) => $data,
-            'filters' => $request->only(['planId', 'fiscalYearId', 'departmentId', 'divisionId']),
+            'filters' => $request->only(['planId', 'fiscalYearId', 'departmentId', 'divisionId', 'objectiveId', 'keyResultId']),
             'hasFilters' => true
         ]));
     }
@@ -158,7 +158,6 @@ class PerformanceDashboardController extends Controller
             case 'objectives':
                 $query = PerformanceObjective::with(['department', 'division', 'financialYear', 'strategyKeyResult']);
                 $this->applyCommonFilters($query, $request, 'objective');
-                $query->orWhere('financial_year_id', 0);
                 
                 $objectives = $query->get();
                 $allDepartments = MstDepartment::pluck('department_name', 'department_id')->toArray();
@@ -226,7 +225,7 @@ class PerformanceDashboardController extends Controller
 
         if ($request->fiscalYearId) {
             match ($type) {
-                'objective' => $query->where('financial_year_id', $request->fiscalYearId),
+                'objective' => null, // Ignore fiscal year for objectives as requested
                 'keyresult' => $query->where('fiscal_year_id', $request->fiscalYearId),
                 'kpi' => $query->whereHas('performanceKeyResult', fn($q) =>
                     $q->where('fiscal_year_id', $request->fiscalYearId)),
@@ -235,7 +234,11 @@ class PerformanceDashboardController extends Controller
 
         if ($request->departmentId) {
             match ($type) {
-                'objective' => $query->where('department_id', $request->departmentId),
+                'objective' => $query->where(function($q) use ($request) {
+                    $q->where('department_id', $request->departmentId)
+                      ->orWhereJsonContains('responsible_departments', (string)$request->departmentId)
+                      ->orWhereJsonContains('responsible_departments', (int)$request->departmentId);
+                }),
                 'keyresult' => $query->whereHas('performanceObjective', fn($q) =>
                     $q->where('department_id', $request->departmentId)),
                 'kpi' => $query->whereHas('performanceKeyResult.performanceObjective', fn($q) =>

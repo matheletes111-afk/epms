@@ -25,7 +25,7 @@ class PerformanceKeyresultController extends Controller
 
 
 
-    public function create()
+    public function create(Request $request)
     {
         $fiveYearPlans = FiveYearPlan::all();
         $financialYears = MstFinancialYear::all();
@@ -38,6 +38,8 @@ class PerformanceKeyresultController extends Controller
             'initialFinancialYears' => $financialYears,
             'initialKeyResults' => $keyResults,
             'fiveYearPlans' => $fiveYearPlans,
+            'initialPerformanceObjectiveId' => $request->query('performance_objective_id'),
+            'initialPlanId' => $request->query('plan_id'),
             'isEditing' => false
         ]);
     }
