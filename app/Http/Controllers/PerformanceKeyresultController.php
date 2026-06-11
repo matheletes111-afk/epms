@@ -31,6 +31,16 @@ class PerformanceKeyresultController extends Controller
         $financialYears = MstFinancialYear::all();
         $keyResults = Keyresult::all();
 
+        // Resolve performance_objective_id to strategy_key_results_id if provided
+        $perfObjId = $request->query('performance_objective_id');
+        $initialStrategyKeyResultId = null;
+        if ($perfObjId) {
+            $perfObj = PerformanceObjective::find($perfObjId);
+            if ($perfObj) {
+                $initialStrategyKeyResultId = $perfObj->strategy_key_results_id;
+            }
+        }
+
         return Inertia::render('Admin/PerformanceKeyresults/Form', [
             'objectives' => PerformanceObjective::all(),
             'financialYears' => $financialYears,
@@ -38,8 +48,9 @@ class PerformanceKeyresultController extends Controller
             'initialFinancialYears' => $financialYears,
             'initialKeyResults' => $keyResults,
             'fiveYearPlans' => $fiveYearPlans,
-            'initialPerformanceObjectiveId' => $request->query('performance_objective_id'),
+            'initialPerformanceObjectiveId' => $initialStrategyKeyResultId ?? $perfObjId,
             'initialPlanId' => $request->query('plan_id'),
+            'initialFiscalYearId' => $request->query('fiscal_year_id'),
             'isEditing' => false
         ]);
     }

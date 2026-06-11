@@ -22,6 +22,7 @@ export default function PerformanceKeyresultForm({
     initialKeyResults,
     initialPerformanceObjectiveId = '',
     initialPlanId = '',
+    initialFiscalYearId = '',
     isEditing,
 }) {
     const [filteredKeyResults, setFilteredKeyResults] = useState(initialKeyResults);
@@ -34,20 +35,30 @@ export default function PerformanceKeyresultForm({
     const { data, setData, post, put, processing, errors } = useForm({
         performance_objectives_id: performanceKeyResult?.performance_objectives_id || performanceObjective?.id || initialPerformanceObjectiveId || '',
         five_year_plan_id: performanceKeyResult?.performance_objective?.five_year_plan_id || initialPlanId || '',
-        fiscal_year_id: performanceKeyResult?.fiscal_year_id || '',
+        fiscal_year_id: performanceKeyResult?.fiscal_year_id || initialFiscalYearId || '',
         key_result: performanceKeyResult?.key_result || performanceObjective?.key_result || '',
         key_result_description: performanceKeyResult?.key_result_description || '',
     });
 
     // Handle initial performance objective population when key results are loaded
     useEffect(() => {
-        if (initialPerformanceObjectiveId && !data.performance_objectives_id && filteredKeyResults.length > 0) {
+        if (initialPerformanceObjectiveId && filteredKeyResults.length > 0) {
             const exists = filteredKeyResults.some(kr => kr.id.toString() === initialPerformanceObjectiveId.toString());
             if (exists) {
                 setData('performance_objectives_id', initialPerformanceObjectiveId.toString());
             }
         }
     }, [filteredKeyResults, initialPerformanceObjectiveId]);
+
+    // Handle initial fiscal year population when years are loaded
+    useEffect(() => {
+        if (initialFiscalYearId && !data.fiscal_year_id && filteredFinancialYears.length > 0) {
+            const exists = filteredFinancialYears.some(fy => fy.fiscal_year_id.toString() === initialFiscalYearId.toString());
+            if (exists) {
+                setData('fiscal_year_id', initialFiscalYearId.toString());
+            }
+        }
+    }, [filteredFinancialYears, initialFiscalYearId]);
 
     useEffect(() => {
         if (data.five_year_plan_id) {
