@@ -3,8 +3,26 @@ import AppLayout from '@/layouts/app-layout';
 import { Head, router } from '@inertiajs/react';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { 
+    Select, 
+    SelectContent, 
+    SelectItem, 
+    SelectTrigger, 
+    SelectValue 
+} from '@/components/ui/select';
 import axios from 'axios';
 import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { 
+    FileSpreadsheet, 
+    FileText, 
+    LayoutDashboard, 
+    Filter, 
+    Loader2,
+    ChevronRight,
+    Search,
+    BarChart3
+} from 'lucide-react';
 
 export default function PlanDashboard({
     fiveYearPlans = [],
@@ -29,8 +47,8 @@ export default function PlanDashboard({
         objectives: false,
     });
 
-    const handlePlanChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
-        const planId = e.target.value;
+    const handlePlanChange = async (value: string) => {
+        const planId = value;
         setSelectedPlanId(planId);
         setSelectedFinancialYearId(''); // Reset financial year selection
         setObjectivesData([]); // Clear objectives data
@@ -55,17 +73,17 @@ export default function PlanDashboard({
         }
     };
 
-    const handleFinancialYearChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
-        const financialYearId = e.target.value;
+    const handleFinancialYearChange = async (value: string) => {
+        const financialYearId = value;
         setSelectedFinancialYearId(financialYearId);
         setObjectivesData([]); // Clear objectives data when financial year changes
 
         if (selectedPlanId && financialYearId) {
-            await fetchObjectives(selectedPlanId, financialYearId);
+            await fetchObjectives(selectedPlanId, financialYearId, performanceReviewType);
         }
     };
 
-    const fetchObjectives = async (planId: string, financialYearId: string, reviewType: string) => {
+    const fetchObjectives = async (planId: string, financialYearId: string, reviewType?: string) => {
         setIsLoading((prev) => ({ ...prev, objectives: true }));
         try {
             const params = {
@@ -76,14 +94,7 @@ export default function PlanDashboard({
                 review_type: reviewType || undefined,
             };
 
-            console.log('Current state when fetching:', {
-                selectedDepartmentId,
-                selectedDivisionId,
-                params
-            });
-
             const response = await axios.get(route('performance.objectives.by-plan-year', params));
-            // console.log('Received data:', response.data.data);
             setObjectivesData(response.data.data || []);
         } catch (error) {
             console.error('Error fetching objectives:', error);
@@ -93,8 +104,8 @@ export default function PlanDashboard({
         }
     };
 
-    const handleDepartmentChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
-        const departmentId = e.target.value;
+    const handleDepartmentChange = async (value: string) => {
+        const departmentId = value;
         setSelectedDepartmentId(departmentId);
         setSelectedDivisionId(''); // Reset division selection
 
@@ -106,20 +117,17 @@ export default function PlanDashboard({
 
         // Trigger objectives refresh if we have required filters
         if (selectedPlanId && selectedFinancialYearId) {
-            await fetchObjectives(selectedPlanId, selectedFinancialYearId);
+            await fetchObjectives(selectedPlanId, selectedFinancialYearId, performanceReviewType);
         }
     };
 
-    const handleDivisionChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
-        const divisionId = e.target.value;
-        setSelectedDivisionId(divisionId); // Set the division ID first
+    const handleDivisionChange = async (value: string) => {
+        const divisionId = value;
+        setSelectedDivisionId(divisionId);
 
-        // Use a timeout to ensure state is updated before fetching
-        setTimeout(() => {
-            if (selectedPlanId && selectedFinancialYearId) {
-                fetchObjectives(selectedPlanId, selectedFinancialYearId);
-            }
-        }, 0);
+        if (selectedPlanId && selectedFinancialYearId) {
+            fetchObjectives(selectedPlanId, selectedFinancialYearId, performanceReviewType);
+        }
     };
 
     const fetchDivisions = async (departmentId: string) => {
@@ -127,8 +135,6 @@ export default function PlanDashboard({
         try {
             const response = await axios.get(route('divisions.by-department', { departmentId }));
             setFilteredDivisions(response.data.data || []);
-            // Remove this line - it's causing issues
-            // fetchObjectives 
         } catch (error) {
             console.error('Error fetching divisions:', error);
             setFilteredDivisions([]);
@@ -137,28 +143,37 @@ export default function PlanDashboard({
         }
     };
 
+    const handlePerformanceReviewTypeChange = async (value: string) => {
+        setPerformanceReviewType(value);
+        if (selectedPlanId && selectedFinancialYearId) {
+            await fetchObjectives(selectedPlanId, selectedFinancialYearId, value);
+        }
+    };
+
+    const handleDownload = (format: 'excel' | 'pdf') => {
+        const params = new URLSearchParams();
+        if (selectedPlanId) params.append('fiveyearplan', selectedPlanId);
+        if (selectedFinancialYearId) params.append('fiscal_year', selectedFinancialYearId);
+        if (selectedDepartmentId) params.append('department_id', selectedDepartmentId);
+        if (selectedDivisionId) params.append('division_id', selectedDivisionId);
+        if (performanceReviewType) params.append('review_type', performanceReviewType);
+
+        const url = `/admin/reports/performance-plan/${format}?${params.toString()}`;
+        window.open(url, '_blank');
+    };
 
     const filteredObjectives = objectivesData.filter(obj => {
-        // If no filters selected, show all
         if (!selectedDepartmentId && !selectedDivisionId) return true;
-
-        // Check department match if selected
-        const departmentMatch = !selectedDepartmentId ||
-            obj.department_id?.toString() === selectedDepartmentId.toString();
-
-        // Check division match if selected
-        const divisionMatch = !selectedDivisionId ||
-            obj.division_id?.toString() === selectedDivisionId.toString();
-
+        const departmentMatch = !selectedDepartmentId || obj.department_id?.toString() === selectedDepartmentId.toString();
+        const divisionMatch = !selectedDivisionId || obj.division_id?.toString() === selectedDivisionId.toString();
         return departmentMatch && divisionMatch;
     });
 
-    // Helper component for rendering KPI cells
     const renderKPICell = (objective, renderContent) => {
         return objective.performance_key_results?.map((keyResult) => (
             <div key={keyResult.performance_key_results_id} className="space-y-2">
                 {keyResult.performance_kpis?.map((kpi) => (
-                    <div key={kpi.performance_kpis_id} className="p-1 border-b border-gray-100">
+                    <div key={kpi.performance_kpis_id} className="p-1 border-b border-gray-100 last:border-0">
                         {renderContent(kpi)}
                     </div>
                 ))}
@@ -168,134 +183,66 @@ export default function PlanDashboard({
 
     const renderKPIStatus = (objective, renderContent) => {
         const achievedStatuses = [];
-
         objective.performance_key_results?.forEach((keyResult) => {
-
             keyResult.performance_kpis?.forEach((kpi) => {
-                const status = renderContent(kpi); // This will give the achieved status
-                // console.log('KPI status:', kpi.updates[0]?.achievement_status);
-
+                const status = renderContent(kpi);
                 if (status !== undefined) {
                     achievedStatuses.push(status);
                 }
             });
         });
-
         return achievedStatuses;
     };
 
-
-
     const preparePieChartData = () => {
-        if (!objectivesData.length) {
-            console.log('No objectives data available');
-            return [];
-        }
+        if (!objectivesData.length) return [];
 
-        const statusMap = {
-            3: 'At Risk',
-            4: 'On Track',
-            5: 'Achieved',
-            // Add other status codes as needed
-        };
-
-        const statusCounts = {
-            'Achieved': 0,
-            'On Track': 0,
-            'At Risk': 0,
-            'Not Started': 0
-        };
-
+        const statusMap = { 3: 'At Risk', 4: 'On Track', 5: 'Achieved' };
+        const statusCounts = { 'Achieved': 0, 'On Track': 0, 'At Risk': 0, 'Not Started': 0 };
         let totalKPIs = 0;
-        let unmappedStatuses = new Set();
 
         objectivesData.forEach(objective => {
             objective.performance_key_results?.forEach(keyResult => {
                 keyResult.performance_kpis?.forEach(kpi => {
                     totalKPIs++;
                     const statusValue = kpi?.updates?.[0]?.achieved_value;
-
                     if (statusValue in statusMap) {
                         statusCounts[statusMap[statusValue]]++;
-                    } else if (statusValue === undefined || statusValue === null) {
-                        statusCounts['Not Started']++;
                     } else {
-                        unmappedStatuses.add(statusValue);
                         statusCounts['Not Started']++;
                     }
                 });
             });
         });
 
-        // Log debugging information
-        // console.log('Pie chart statistics:', {
-        //     totalKPIs,
-        //     statusCounts,
-        //     unmappedStatuses: Array.from(unmappedStatuses),
-        //     sampleData: objectivesData.slice(0, 2) // Show first 2 objectives for inspection
-        // });
-
-        // Filter out statuses with 0 counts
-        const result = Object.entries(statusCounts)
+        return Object.entries(statusCounts)
             .filter(([_, count]) => count > 0)
             .map(([name, value]) => ({
                 name,
                 value,
                 percent: totalKPIs > 0 ? ((value / totalKPIs) * 100).toFixed(1) + '%' : '0%'
             }));
-
-        // console.log('Final pie chart data:', result);
-        return result;
     };
 
     const pieChartData = preparePieChartData();
-
-    const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042'];
+    const COLORS = ['#10b981', '#f59e0b', '#ef4444', '#94a3b8'];
 
     const statusClasses = {
-        1: 'bg-green-50 border-l-4 border-green-500', // Achieved
-        2: 'bg-yellow-50 border-l-4 border-yellow-500', // On Track
-        3: 'bg-red-50 border-l-4 border-red-500', // At Risk
+        1: 'bg-green-50 border-l-4 border-green-500',
+        2: 'bg-yellow-50 border-l-4 border-yellow-500',
+        3: 'bg-red-50 border-l-4 border-red-500',
     };
 
-    // Status badge component
-    const StatusBadge = ({ status }) => (
-        <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
-      ${status === 'Completed' ? 'bg-green-100 text-green-800' :
-                status === 'In Progress' ? 'bg-yellow-100 text-yellow-800' :
-                    'bg-red-100 text-red-800'}`}>
-            {status}
-        </span>
-    );
-
-    // Progress bar component
-    const ProgressBar = ({ progress }) => (
-        <>
-            <div className="w-full bg-gray-200 rounded-full h-2.5">
-                <div
-                    className="bg-blue-600 h-2.5 rounded-full"
-                    style={{ width: `${progress}%` }}
-                ></div>
-            </div>
-            <span className="text-xs">{progress}%</span>
-        </>
-    );
-
     const truncateText = (text, maxWords) => {
-        if (!text) return ''; // Handle empty or undefined text
-
+        if (!text) return '';
         const words = text.split(' ');
-        if (words.length <= maxWords) {
-            return text; // Return the full text if it has fewer words than the limit
-        }
-
-        // Split the text into chunks of `maxWords` words
+        if (words.length <= maxWords) return text;
+        
         const chunks = [];
         for (let i = 0; i < words.length; i += maxWords) {
             chunks.push(words.slice(i, i + maxWords).join(' '));
         }
 
-        // Join the chunks with line breaks
         return chunks.map((chunk, index) => (
             <React.Fragment key={index}>
                 {chunk}
@@ -304,350 +251,294 @@ export default function PlanDashboard({
         ));
     };
 
-    const handlePerformaceReviewTypeChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
-        const performanceReviewType = e.target.value;
-        setPerformanceReviewType(performanceReviewType);
-
-        if (selectedPlanId && selectedFinancialYearId) {
-            await fetchObjectives(selectedPlanId, selectedFinancialYearId, performanceReviewType);
-        }
-    };
-
-
-
-
-
     return (
         <AppLayout>
             <Head title="Annual Performance Report" />
-            <div className="flex h-full flex-col gap-4 p-4">
-                <h1 className="text-2xl font-bold">Annual Performance Report</h1>
-
-                <div className="flex flex-col md:flex-row gap-6">
-                    {/* Left Column - Filters */}
-                    <div className="md:w-1/4 w-full space-y-6">
-                        {/* Five-Year Plan and Financial Year Dropdowns */}
-                        <div>
-                            <h2 className="font-medium mb-2">Select Five-Year Plan and Financial Year</h2>
-                            <div className="flex flex-col gap-4">
-                                <div className="flex items-center gap-2">
-                                    <Label className="font-medium">Five-Year Plan:</Label>
-                                    <select
-                                        className="border px-3 py-2 rounded-md w-full"
-                                        value={selectedPlanId}
-                                        onChange={handlePlanChange}
-                                    >
-                                        <option value="">Select a plan</option>
-                                        {fiveYearPlans.map((plan) => (
-                                            <option key={plan.five_year_plan_id} value={plan.five_year_plan_id}>
-                                                {plan.five_year_plan_name}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-
-                                <div className="flex items-center gap-2">
-                                    <Label className="font-medium">Financial Year:</Label>
-                                    <select
-                                        className="border px-3 py-2 rounded-md w-full"
-                                        value={selectedFinancialYearId}
-                                        onChange={handleFinancialYearChange}
-                                        disabled={isLoading.financialYears || !selectedPlanId}
-                                    >
-                                        <option value="">Select a financial year</option>
-                                        {filteredFinancialYears.map((year) => (
-                                            <option key={year.fiscal_year_id} value={year.fiscal_year_id}>
-                                                {year.fiscal_year}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-
-                                <div className="flex items-center gap-2">
-                                    <Label className="font-medium"> Performance Review Type :</Label>
-                                    <select
-                                        className="border px-3 py-2 rounded-md w-[300px]"
-                                        // value={selectedFinancialYearId}
-                                        onChange={handlePerformaceReviewTypeChange}
-
-                                    >
-                                        <option value="">Select a performance review type </option>
-                                        <option value="1">Quterly</option>
-                                        <option value="2">Half Yearly</option>
-                                        <option value="3">Yearly</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Department and Division Dropdowns */}
-                        <div>
-                            <h2 className="font-medium mb-2">Select Department and Division</h2>
-                            <div className="flex flex-col gap-4">
-                                <div className="flex items-center gap-2">
-                                    <Label className="font-medium">Department:</Label>
-                                    <select
-                                        className="border px-3 py-2 rounded-md w-full"
-                                        value={selectedDepartmentId}
-                                        onChange={handleDepartmentChange}
-                                        disabled={isLoading.divisions}
-                                    >
-                                        <option value="">Select a department</option>
-                                        {departments.map((dept) => (
-                                            <option key={dept.department_id} value={dept.department_id}>
-                                                {dept.department_name}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-
-                                {selectedDepartmentId && (
-                                    <div className="flex items-center gap-2">
-                                        <Label className="font-medium">Division:</Label>
-                                        <select
-                                            className="border px-3 py-2 rounded-md w-full"
-                                            value={selectedDivisionId}
-                                            onChange={handleDivisionChange}
-                                            disabled={isLoading.divisions || isLoading.objectives}
-                                        >
-                                            <option value="">Select a division</option>
-                                            {divisions.map((div) => (
-                                                <option key={div.division_id} value={div.division_id}>
-                                                    {div.division_name}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
+            <div className="flex flex-col gap-6 p-6">
+                {/* Header Section */}
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h1 className="text-2xl font-bold tracking-tight text-gray-900">Annual Performance Report</h1>
+                        <p className="text-sm text-gray-500 mt-1">Monitor and analyze performance metrics across the organization.</p>
                     </div>
-
-                    
-
-                    {/* Right Column - Chart */}
-                    <div className="md:w-1/2 w-full">
-    <div className="bg-white p-4 rounded-lg shadow">
-        <h2 className="text-lg font-semibold mb-4 text-left">Performance Overview</h2>
-        {objectivesData.length > 0 ? (
-            <div className="h-64 flex items-start justify-start pl-4">
-                <ResponsiveContainer width={250} height={250}>
-                    <PieChart>
-                        <Pie
-                            data={pieChartData}
-                            cx="50%"
-                            cy="50%"
-                            outerRadius={70}
-                            fill="#8884d8"
-                            dataKey="value"
-                            label={({ name, percent, value }) =>
-                                value > 0 ? `${name}: ${(percent * 100).toFixed(0)}%` : ""
-                            }
+                    <div className="flex items-center gap-3">
+                        <Button 
+                            variant="outline" 
+                            size="sm"
+                            className="bg-green-50 text-green-700 border-green-200 hover:bg-green-100 hover:text-green-800 transition-colors"
+                            onClick={() => handleDownload('excel')}
                         >
-                            {pieChartData.map((entry, index) => (
-                                <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                            ))}
-                        </Pie>
-                        <Tooltip />
-                    </PieChart>
-                </ResponsiveContainer>
-            </div>
-        ) : (
-            <div className="flex items-center justify-center h-64 text-gray-500">
-                Select filters to view performance data
-            </div>
-        )}
-    </div>
-</div>
-
-
-                                                
+                            <FileSpreadsheet className="w-4 h-4 mr-2" />
+                            Download Excel
+                        </Button>
+                        <Button 
+                            variant="outline" 
+                            size="sm"
+                            className="bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100 hover:text-blue-800 transition-colors"
+                            onClick={() => handleDownload('pdf')}
+                        >
+                            <FileText className="w-4 h-4 mr-2" />
+                            Download PDF
+                        </Button>
+                    </div>
                 </div>
 
+                {/* Filters Section */}
+                <Card className="shadow-sm border-gray-200">
+                    <CardContent className="p-6">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                            {/* Five-Year Plan */}
+                            <div className="space-y-2">
+                                <Label className="text-xs font-semibold uppercase tracking-wider text-gray-500">Five-Year Plan</Label>
+                                <Select value={selectedPlanId} onValueChange={handlePlanChange}>
+                                    <SelectTrigger className="w-full bg-gray-50/50 border-gray-200 focus:ring-2 focus:ring-primary/20">
+                                        <SelectValue placeholder="Select a plan" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {fiveYearPlans.map((plan) => (
+                                            <SelectItem key={plan.five_year_plan_id} value={plan.five_year_plan_id}>
+                                                {plan.five_year_plan_name}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
 
-<div className="flex justify-start gap-4 mt-6">
-    <Button
-        onClick={() => {
-            const params = new URLSearchParams();
-            if (selectedPlanId) params.append('fiveyearplan', selectedPlanId);
-            if (selectedFinancialYearId) params.append('fiscal_year', selectedFinancialYearId);
-            if (selectedDepartmentId) params.append('department_id', selectedDepartmentId);
-            if (selectedDivisionId) params.append('division_id', selectedDivisionId);
-            if (performanceReviewType) params.append('review_type', performanceReviewType);
+                            {/* Financial Year */}
+                            <div className="space-y-2">
+                                <Label className="text-xs font-semibold uppercase tracking-wider text-gray-500">Financial Year</Label>
+                                <Select 
+                                    value={selectedFinancialYearId} 
+                                    onValueChange={handleFinancialYearChange}
+                                    disabled={isLoading.financialYears || !selectedPlanId}
+                                >
+                                    <SelectTrigger className="w-full bg-gray-50/50 border-gray-200 focus:ring-2 focus:ring-primary/20">
+                                        <SelectValue placeholder={isLoading.financialYears ? "Loading..." : "Select a year"} />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {filteredFinancialYears.map((year) => (
+                                            <SelectItem key={year.fiscal_year_id} value={year.fiscal_year_id}>
+                                                {year.fiscal_year}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
 
-            const url = `/admin/reports/performance-plan/excel?${params.toString()}`;
-            window.open(url, '_blank');
-        }}
-        className="bg-green-600 text-white hover:bg-green-700"
-    >
-        Download Excel
-    </Button>
+                            {/* Performance Review Type */}
+                            <div className="space-y-2">
+                                <Label className="text-xs font-semibold uppercase tracking-wider text-gray-500">Review Type</Label>
+                                <Select value={performanceReviewType} onValueChange={handlePerformanceReviewTypeChange}>
+                                    <SelectTrigger className="w-full bg-gray-50/50 border-gray-200 focus:ring-2 focus:ring-primary/20">
+                                        <SelectValue placeholder="Select type" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="1">Quarterly</SelectItem>
+                                        <SelectItem value="2">Half Yearly</SelectItem>
+                                        <SelectItem value="3">Yearly</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
 
-    <Button
-        onClick={() => {
-            const params = new URLSearchParams();
-            if (selectedPlanId) params.append('fiveyearplan', selectedPlanId);
-            if (selectedFinancialYearId) params.append('fiscal_year', selectedFinancialYearId);
-            if (selectedDepartmentId) params.append('department_id', selectedDepartmentId);
-            if (selectedDivisionId) params.append('division_id', selectedDivisionId);
-            if (performanceReviewType) params.append('review_type', performanceReviewType);
+                            {/* Department */}
+                            <div className="space-y-2">
+                                <Label className="text-xs font-semibold uppercase tracking-wider text-gray-500">Department</Label>
+                                <Select value={selectedDepartmentId} onValueChange={handleDepartmentChange}>
+                                    <SelectTrigger className="w-full bg-gray-50/50 border-gray-200 focus:ring-2 focus:ring-primary/20">
+                                        <SelectValue placeholder="Select department" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {departments.map((dept) => (
+                                            <SelectItem key={dept.department_id} value={dept.department_id}>
+                                                {dept.department_name}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </div>
 
-            const url = `/admin/reports/performance-plan/pdf?${params.toString()}`;
-            window.open(url, '_blank');
-        }}
-        className="bg-blue-600 text-white hover:bg-blue-700"
-    >
-        Download PDF
-    </Button>
-</div>
+                        {/* Division (Conditional) */}
+                        {selectedDepartmentId && (
+                            <div className="mt-6 pt-6 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                                <div className="space-y-2">
+                                    <Label className="text-xs font-semibold uppercase tracking-wider text-gray-500">Division</Label>
+                                    <Select 
+                                        value={selectedDivisionId} 
+                                        onValueChange={handleDivisionChange}
+                                        disabled={isLoading.divisions || isLoading.objectives}
+                                    >
+                                        <SelectTrigger className="w-full bg-gray-50/50 border-gray-200 focus:ring-2 focus:ring-primary/20">
+                                            <SelectValue placeholder={isLoading.divisions ? "Loading..." : "Select division"} />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {divisions.map((div) => (
+                                                <SelectItem key={div.division_id} value={div.division_id}>
+                                                    {div.division_name}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                            </div>
+                        )}
+                    </CardContent>
+                </Card>
+
+                {/* Content Area */}
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    {/* Performance Overview Chart */}
+                    <Card className="lg:col-span-1 shadow-sm border-gray-200 overflow-hidden flex flex-col">
+                        <CardHeader className="bg-gray-50/50 border-b border-gray-100 py-4 px-6">
+                            <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                                <BarChart3 className="w-4 h-4 text-primary" />
+                                Performance Overview
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent className="flex-1 flex items-center justify-center p-6 min-h-[300px]">
+                            {objectivesData.length > 0 ? (
+                                <div className="w-full h-full flex flex-col items-center">
+                                    <ResponsiveContainer width="100%" height={250}>
+                                        <PieChart>
+                                            <Pie
+                                                data={pieChartData}
+                                                cx="50%"
+                                                cy="50%"
+                                                innerRadius={60}
+                                                outerRadius={80}
+                                                paddingAngle={5}
+                                                dataKey="value"
+                                                label={({ name, percent }) => `${(percent * 100).toFixed(0)}%`}
+                                            >
+                                                {pieChartData.map((entry, index) => (
+                                                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                                                ))}
+                                            </Pie>
+                                            <Tooltip 
+                                                contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
+                                            />
+                                            <Legend verticalAlign="bottom" height={36}/>
+                                        </PieChart>
+                                    </ResponsiveContainer>
+                                </div>
+                            ) : (
+                                <div className="flex flex-col items-center justify-center text-center p-8 w-full h-full">
+                                    <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-4 border border-gray-100">
+                                        <Filter className="w-8 h-8 text-gray-300" />
+                                    </div>
+                                    <h3 className="text-sm font-medium text-gray-900">No Data to Display</h3>
+                                    <p className="text-xs text-gray-500 mt-2 max-w-[200px]">
+                                        Select a plan and financial year to see the performance breakdown.
+                                    </p>
+                                </div>
+                            )}
+                        </CardContent>
+                    </Card>
+
+                    {/* Quick Stats or Additional Info could go here in future */}
+                </div>
 
                 {/* Objectives Table */}
-                {isLoading.objectives ? (
-                    <div className="flex justify-center items-center py-8">
-                        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
-                    </div>
-                ) : filteredObjectives.length > 0 ? (
-                    <div className="mt-6">
-                        <div className="border rounded-lg overflow-hidden">
-                            <table className="min-w-full divide-y divide-gray-200">
-                                <thead className="bg-gray-50">
-                                    <tr>
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                            Objective
-                                        </th>
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                            KeyResults
-                                        </th>
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                            KPI
-                                        </th>
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                            Performance Standard
-                                            <th>Baseline | Target</th>
-                                        </th>
+                <Card className="shadow-sm border-gray-200">
+                    <CardHeader className="bg-gray-50/50 border-b border-gray-100 py-4 px-6 flex flex-row items-center justify-between">
+                        <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                            <LayoutDashboard className="w-4 h-4 text-primary" />
+                            Performance Objectives
+                        </CardTitle>
+                        {isLoading.objectives && <Loader2 className="w-4 h-4 animate-spin text-primary" />}
+                    </CardHeader>
+                    <CardContent className="p-0">
+                        {isLoading.objectives ? (
+                            <div className="flex flex-col items-center justify-center py-24">
+                                <Loader2 className="h-8 w-8 animate-spin text-primary mb-4" />
+                                <p className="text-sm text-gray-500">Fetching objectives...</p>
+                            </div>
+                        ) : filteredObjectives.length > 0 ? (
+                            <div className="overflow-x-auto">
+                                <table className="min-w-full divide-y divide-gray-200">
+                                    <thead className="bg-gray-50">
+                                        <tr>
+                                            <th className="px-6 py-3 text-left text-[10px] font-bold text-gray-500 uppercase tracking-widest">Objective</th>
+                                            <th className="px-6 py-3 text-left text-[10px] font-bold text-gray-500 uppercase tracking-widest">Key Results</th>
+                                            <th className="px-6 py-3 text-left text-[10px] font-bold text-gray-500 uppercase tracking-widest">KPI</th>
+                                            <th className="px-6 py-3 text-left text-[10px] font-bold text-gray-500 uppercase tracking-widest">Standard (B|T)</th>
+                                            <th className="px-6 py-3 text-left text-[10px] font-bold text-gray-500 uppercase tracking-widest">Trend (O|V|G|F)</th>
+                                            <th className="px-6 py-3 text-left text-[10px] font-bold text-gray-500 uppercase tracking-widest">Budget (C|K)</th>
+                                            <th className="px-6 py-3 text-left text-[10px] font-bold text-gray-500 uppercase tracking-widest">Status</th>
+                                            <th className="px-6 py-3 text-left text-[10px] font-bold text-gray-500 uppercase tracking-widest">Remarks</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="bg-white divide-y divide-gray-100">
+                                        {filteredObjectives.map((objective) => {
+                                            const allStatuses = renderKPIStatus(objective, (kpi) => kpi.updates[0]?.achievement_status);
+                                            const achievedStatus = allStatuses.length > 0 ? Math.max(...allStatuses) : 0;
 
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                            Trend Value
-                                            <th>Outstanding | Very Good | Good | Fair</th>
-                                        </th>
-
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                            Approved Budget (Nu. Million)
-                                            <th>Current | Capital</th>
-                                        </th>
-
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                            Status
-                                        </th>
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                            Remarks
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody className="bg-white divide-y divide-gray-200">
-                                    {filteredObjectives.map((objective) => {
-
-                                        // Get all achieved statuses for the current objective
-                                        const allStatuses = renderKPIStatus(objective, (kpi) => kpi.updates[0]?.achievement_status);
-
-                                        // Calculate the achievedStatus based on the highest value
-                                        const achievedStatus = allStatuses.length > 0 ? Math.max(...allStatuses) : 0;
-
-                                        console.log('All achieved statuses:', allStatuses);
-                                        console.log('Selected achievedStatus (max):', achievedStatus);
-
-
-                                        return (
-                                            <tr key={objective.performance_objective_id} className={`${statusClasses[achievedStatus] || ''} hover:bg-gray-50`}>
-                                                {/* Strategy Key Result (Objective) */}
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                                    {truncateText(objective.strategy_key_result?.key_result, 2)}
-                                                </td>
-
-                                                {/* Key Results */}
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                    {objective.performance_key_results?.map((keyResult) => (
-                                                        <div key={keyResult.performance_key_results_id}>
-                                                            {truncateText(keyResult.key_result, 2)}
-                                                        </div>
-                                                    ))}
-                                                </td>
-
-                                                {/* KPIs with Weight, Target, Baseline */}
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                    {renderKPICell(objective, (kpi) => (
-                                                        <>
-                                                            <div className="font-medium">
-                                                                {truncateText(kpi.key_performance_indicator, 2)}
+                                            return (
+                                                <tr key={objective.performance_objective_id} className={`${statusClasses[achievedStatus] || ''} hover:bg-gray-50/50 transition-colors`}>
+                                                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                                                        {truncateText(objective.strategy_key_result?.key_result, 2)}
+                                                    </td>
+                                                    <td className="px-6 py-4 text-sm text-gray-600">
+                                                        {objective.performance_key_results?.map((keyResult) => (
+                                                            <div key={keyResult.performance_key_results_id} className="mb-1 last:mb-0">
+                                                                {truncateText(keyResult.key_result, 2)}
                                                             </div>
-                                                            <div className="text-xs text-gray-600">
-                                                                Weight: {kpi.kpi_weightage}% | Target: {truncateText(kpi.target_value, 3)} | Baseline: {truncateText(kpi.base_line_value, 3)}
+                                                        ))}
+                                                    </td>
+                                                    <td className="px-6 py-4 text-sm text-gray-600">
+                                                        {renderKPICell(objective, (kpi) => (
+                                                            <div className="mb-2 last:mb-0">
+                                                                <div className="font-medium text-gray-800">{truncateText(kpi.key_performance_indicator, 2)}</div>
+                                                                <div className="text-[10px] text-gray-500 mt-0.5">W: {kpi.kpi_weightage}%</div>
                                                             </div>
-                                                        </>
-                                                    ))}
-                                                </td>
-
-                                                {/* Performance Standard */}
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                    {renderKPICell(objective, (kpi) => (
-                                                        <div className="text-xs text-gray-600">
-                                                            {truncateText(kpi.base_line_value, 3)} | {truncateText(kpi.target_value, 3)}
-                                                        </div>
-                                                    ))}
-                                                </td>
-
-                                                {/* Trend Values */}
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                    {renderKPICell(objective, (kpi) => (
-                                                        <div className="text-xs text-gray-600">
-                                                            {kpi.trend_value_outstanding} | {kpi.trend_value_very_good} |
-                                                            {kpi.trend_value_good} | {kpi.trend_value_fair}
-                                                        </div>
-                                                    ))}
-                                                </td>
-
-                                                {/* Budgets */}
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                    {renderKPICell(objective, (kpi) => (
-                                                        <div className="text-xs text-gray-600">
-                                                            {kpi.current_budget} | {kpi.capital_budget}
-                                                        </div>
-                                                    ))}
-                                                </td>
-
-                                                {/* Status */}
-                                                {/* Status */}
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                    {renderKPICell(objective, (kpi) => (
-                                                        <div className="text-xs text-gray-600">
-                                                            {kpi?.updates?.length > 0 ? kpi.updates[0].achieved_value : 'N/A'}
-                                                        </div>
-                                                    ))}
-                                                </td>
-
-
-                                                {/* Progress */}
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                    {renderKPICell(objective, (kpi) => (
-                                                        <div className="text-xs text-gray-600">
-                                                            {kpi?.updates?.length > 0 ? kpi.updates[0].remarks : 'N/A'}
-                                                        </div>
-                                                    ))}
-                                                </td>
-                                            </tr>
-                                        );
-                                    })}
-                                </tbody>
-
-                            </table>
-                        </div>
-                    </div>
-                ) : selectedFinancialYearId && (
-                    <div className="mt-6 p-4 bg-gray-50 rounded-lg text-center text-gray-500">
-                        No objectives found for the selected criteria
-                    </div>
-                )}
-
+                                                        ))}
+                                                    </td>
+                                                    <td className="px-6 py-4 text-sm text-gray-500 font-mono">
+                                                        {renderKPICell(objective, (kpi) => (
+                                                            <div className="text-xs">{truncateText(kpi.base_line_value, 2)} | {truncateText(kpi.target_value, 2)}</div>
+                                                        ))}
+                                                    </td>
+                                                    <td className="px-6 py-4 text-sm text-gray-500 font-mono">
+                                                        {renderKPICell(objective, (kpi) => (
+                                                            <div className="text-xs">{kpi.trend_value_outstanding}|{kpi.trend_value_very_good}|{kpi.trend_value_good}|{kpi.trend_value_fair}</div>
+                                                        ))}
+                                                    </td>
+                                                    <td className="px-6 py-4 text-sm text-gray-500 font-mono">
+                                                        {renderKPICell(objective, (kpi) => (
+                                                            <div className="text-xs">{kpi.current_budget} | {kpi.capital_budget}</div>
+                                                        ))}
+                                                    </td>
+                                                    <td className="px-6 py-4 text-sm">
+                                                        {renderKPICell(objective, (kpi) => (
+                                                            <div className="font-semibold text-primary">{kpi?.updates?.length > 0 ? kpi.updates[0].achieved_value : '-'}</div>
+                                                        ))}
+                                                    </td>
+                                                    <td className="px-6 py-4 text-sm text-gray-500 italic">
+                                                        {renderKPICell(objective, (kpi) => (
+                                                            <div className="max-w-[150px] truncate">{kpi?.updates?.length > 0 ? kpi.updates[0].remarks : '-'}</div>
+                                                        ))}
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })}
+                                    </tbody>
+                                </table>
+                            </div>
+                        ) : selectedFinancialYearId ? (
+                            <div className="flex flex-col items-center justify-center py-20 text-center">
+                                <Search className="w-12 h-12 text-gray-200 mb-3" />
+                                <p className="text-sm font-medium text-gray-900">No objectives found</p>
+                                <p className="text-xs text-gray-500 mt-1">Try adjusting your filters or department selection.</p>
+                            </div>
+                        ) : (
+                            <div className="flex flex-col items-center justify-center py-20 text-center">
+                                <Filter className="w-12 h-12 text-gray-200 mb-3" />
+                                <p className="text-sm font-medium text-gray-900">Start by selecting filters</p>
+                                <p className="text-xs text-gray-500 mt-1">Select a plan and financial year to view the data table.</p>
+                            </div>
+                        )}
+                    </CardContent>
+                </Card>
             </div>
         </AppLayout>
     );

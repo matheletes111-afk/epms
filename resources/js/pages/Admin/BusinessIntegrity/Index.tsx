@@ -27,7 +27,7 @@ interface BusinessIntegrityIndexProps {
 export default function BusinessIntegrityIndex({ businessIntegrities }: BusinessIntegrityIndexProps) {
   const handleDelete = (id: number) => {
     if (confirm("Are you sure you want to delete this business integrity record?")) {
-      router.delete(route('business-integrities.destroy', id));
+      router.delete(route('admin.business-integrities.destroy', id));
     }
   };
 
@@ -38,11 +38,11 @@ export default function BusinessIntegrityIndex({ businessIntegrities }: Business
       <div className="p-6 space-y-4">
         <div className="flex justify-between items-center">
           <h1 className="text-2xl font-bold">Business Integrities</h1>
-          <Link href={route('business-integrities.create')}>
+          <Link href={route('admin.business-integrities.create')}>
             <Button
               size="sm"
               variant="outline"
-              aria-label="Create Five Year Plan"
+              aria-label="Create Business Integrity"
               className="flex items-center gap-2 border-none bg-transparent shadow-none hover:bg-blue-50"
             >
               <span className="flex items-center justify-center w-6 h-6 rounded-full bg-blue-500">
@@ -84,13 +84,13 @@ export default function BusinessIntegrityIndex({ businessIntegrities }: Business
                     <td className="px-4 py-2">{integrity.program_duration || '-'}</td>
                     <td className="px-4 py-2">{integrity.total_participants || '-'}</td>
                    <td className="px-4 py-2 flex justify-end space-x-2">
-  <Link href={route('business-integrities.participants.index', integrity.id)}>
+  <Link href={route('admin.business-integrities.participants.index', integrity.id)}>
     <button className="inline-flex items-center justify-center px-2 py-1 bg-green-100 text-green-800 rounded text-sm">
       Participants
     </button>
   </Link>
 
-  <Link href={route('business-integrities.edit', integrity.id)}>
+  <Link href={route('admin.business-integrities.edit', integrity.id)}>
     <button className="inline-flex items-center justify-center p-1 hover:bg-gray-100">
       <Pencil className="w-4 h-4 text-gray-500" />
     </button>

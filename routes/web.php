@@ -381,7 +381,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('thematic-sessions', ThematicSessionsController::class);
     Route::resource('subjects', SubjectController::class);
 
-    Route::resource('business-integrities', BusinessIntegrityController::class);
+    Route::resource('business-integrities', BusinessIntegrityController::class)->except(['index', 'create', 'store', 'show', 'update', 'destroy', 'edit']);
     Route::resource('cso-management', CsoManagementController::class);
 
     Route::resource('media-integrities', MediaIntegrityController::class);
@@ -506,7 +506,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () 
 
 
 
-Route::prefix('admin/business-integrities')->name('business-integrities.')->group(function () {
+Route::prefix('admin/business-integrities')->name('admin.business-integrities.')->group(function () {
     Route::get('/', [BusinessIntegrityController::class, 'index'])->name('index');
     Route::get('/create', [BusinessIntegrityController::class, 'create'])->name('create');
     Route::post('/', [BusinessIntegrityController::class, 'store'])->name('store');
@@ -516,7 +516,7 @@ Route::prefix('admin/business-integrities')->name('business-integrities.')->grou
 
     // Participants Submodule
     Route::get('/{businessIntegrity}/participants', [BusinessParticipantController::class, 'index'])->name('participants.index');
-    Route::delete('/delete-business-integrity-data-delete/{businessIntegrity}', [App\Http\Controllers\Admin\BusinessParticipantController::class, 'destroy'])->name('business.delete');
+    Route::delete('/{businessIntegrity}/participants/{id}', [App\Http\Controllers\Admin\BusinessParticipantController::class, 'destroy'])->name('participants.destroy');
 
     //  Add these routes 👇
     Route::get('/{businessIntegrity}/participants/export', [BusinessParticipantController::class, 'export'])->name('participants.export');

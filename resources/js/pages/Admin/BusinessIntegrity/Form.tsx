@@ -59,9 +59,9 @@ export default function BusinessIntegrityForm({ businessIntegrity }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (isEditing) {
-      put(route('business-integrities.update', businessIntegrity.id), data);
+      put(route('admin.business-integrities.update', businessIntegrity.id), data);
     } else {
-      post(route('business-integrities.store'), data);
+      post(route('admin.business-integrities.store'), data);
     }
   };
 
@@ -69,8 +69,8 @@ export default function BusinessIntegrityForm({ businessIntegrity }) {
     <AppLayout>
       <Head title={isEditing ? "Edit Business Integrity" : "Create Business Integrity"} />
       <div className="flex h-full flex-col gap-4 rounded-xl p-4">
-      
-      
+
+
         <div className="p-4 rounded-xl flex justify-center">
           <form className="flex flex-col gap-6 w-full max-w-md" onSubmit={handleSubmit}>
             <div className="grid gap-6">
@@ -235,7 +235,7 @@ export default function BusinessIntegrityForm({ businessIntegrity }) {
                 </Button>
               </div>
               <div className="w-1/2">
-                <Link href={route('business-integrities.index')}>
+                <Link href={route('admin.business-integrities.index')}>
                   <Button
                     type="button"
                     variant="outline"

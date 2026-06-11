@@ -14,7 +14,7 @@ export default function BusinessParticipantsIndex() {
             formData.append('file', fileInput.current.files[0]);
 
             router.post(
-                route('business-integrities.participants.import', businessIntegrityId),
+                route('admin.business-integrities.participants.import', businessIntegrityId),
                 formData,
                 {
                     forceFormData: true,
@@ -25,12 +25,12 @@ export default function BusinessParticipantsIndex() {
     };
 
     const handleExport = () => {
-        window.location.href = route('business-integrities.participants.export', businessIntegrityId);
+        window.location.href = route('admin.business-integrities.participants.export', businessIntegrityId);
     };
 
    const handleDelete = (id: number) => {
-    if (confirm('Are you sure you want to delete this product?')) {
-        router.delete(route('business-integrities.business.delete', id));
+    if (confirm('Are you sure you want to delete this participant?')) {
+        router.delete(route('admin.business-integrities.participants.destroy', {businessIntegrity: businessIntegrityId, id: id}));
     }
 };
 

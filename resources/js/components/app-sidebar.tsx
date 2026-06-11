@@ -10,6 +10,7 @@ import {
     SidebarMenuItem,
     SidebarMenuSub,
     SidebarMenuSubItem,
+    useSidebar,
 } from '@/components/ui/sidebar';
 import { type NavItem } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
@@ -193,6 +194,7 @@ const footerNavItems: NavItem[] = [
 export function AppSidebar() {
     const { props } = usePage();
     const authUser = props.auth?.user;
+    const { setOpen, setOpenMobile, isMobile } = useSidebar();
 
     const permissions = authUser?.role?.permissions || [];
 
@@ -237,13 +239,21 @@ export function AppSidebar() {
         }));
     };
 
+    const handleItemClick = () => {
+        if (isMobile) {
+            setOpenMobile(false);
+        } else {
+            setOpen(false);
+        }
+    };
+
     return (
         <Sidebar collapsible="icon" variant="inset" className="text-xs">
             <SidebarHeader>
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
-                            <Link href="/dashboard" prefetch>
+                            <Link href="/dashboard" prefetch onClick={handleItemClick}>
                                 <AppLogo />
                             </Link>
                         </SidebarMenuButton>
@@ -274,7 +284,7 @@ export function AppSidebar() {
                                             {item.children.map((child) => (
                                                 <SidebarMenuSubItem key={child.url} className="!text-xs">
                                                     <SidebarMenuButton asChild className="!text-xs">
-                                                        <Link href={child.url} prefetch>
+                                                        <Link href={child.url} prefetch onClick={handleItemClick}>
                                                             <span className="flex items-center gap-2">
                                                                 <child.icon className="w-4 h-4 shrink-0" />
                                                                 {child.title}
@@ -288,7 +298,7 @@ export function AppSidebar() {
                                 </>
                             ) : (
                                 <SidebarMenuButton asChild className="!text-xs">
-                                    <Link href={item.url} prefetch>
+                                    <Link href={item.url} prefetch onClick={handleItemClick}>
                                         <span className="flex items-center gap-2">
                                             <item.icon className="w-5 h-5 shrink-0" />
                                             {item.title}
