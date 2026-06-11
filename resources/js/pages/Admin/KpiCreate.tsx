@@ -22,19 +22,31 @@ interface KpiCreateProps {
     initialObjectives: Array<{ id: number; objective: string }>;
     initialKeyResults: Array<{ id: number; name: string }>;
     financialYears: Array<{ id: number; fiscal_year: string }>;
+    initialPlanId?: string | number;
+    initialObjectiveId?: string | number;
+    initialKeyResultId?: string | number;
     kpi?: any;
 }
 
-export default function KpiCreate({ fiveyearPlans, initialObjectives, initialKeyResults, financialYears, kpi = null }: KpiCreateProps) {
+export default function KpiCreate({ 
+    fiveyearPlans, 
+    initialObjectives, 
+    initialKeyResults, 
+    financialYears, 
+    initialPlanId = '',
+    initialObjectiveId = '',
+    initialKeyResultId = '',
+    kpi = null 
+}: KpiCreateProps) {
     const [filteredObjectives, setFilteredObjectives] = useState(initialObjectives);
     const [filteredKeyResults, setFilteredKeyResults] = useState(initialKeyResults);
     const [isLoadingObjectives, setIsLoadingObjectives] = useState(false);
     const [isLoadingKeyResults, setIsLoadingKeyResults] = useState(false);
 
     const { data, setData, post, put, processing, errors } = useForm({
-        five_year_plan: kpi?.five_year_plan || '',
-        objective_id: kpi?.objective_id || '',
-        keyresult_id: kpi?.keyresult_id || '',
+        five_year_plan: kpi?.five_year_plan || initialPlanId?.toString() || '',
+        objective_id: kpi?.objective_id || initialObjectiveId?.toString() || '',
+        keyresult_id: kpi?.keyresult_id || initialKeyResultId?.toString() || '',
         kpi: kpi?.kpi || '',
         kpi_desc: kpi?.kpi_desc || '',
         weightage: kpi?.weightage || '',
@@ -45,6 +57,26 @@ export default function KpiCreate({ fiveyearPlans, initialObjectives, initialKey
         data_source: kpi?.data_source || '',
         measurement_unit: kpi?.measurement_unit || '',
     });
+
+    // Handle initial objective population when data is loaded
+    useEffect(() => {
+        if (initialObjectiveId && !data.objective_id && filteredObjectives.length > 0) {
+             const exists = filteredObjectives.some(obj => obj.id.toString() === initialObjectiveId.toString());
+             if (exists) {
+                 setData('objective_id', initialObjectiveId.toString());
+             }
+        }
+    }, [filteredObjectives, initialObjectiveId]);
+
+    // Handle initial key result population when data is loaded
+    useEffect(() => {
+        if (initialKeyResultId && !data.keyresult_id && filteredKeyResults.length > 0) {
+             const exists = filteredKeyResults.some(kr => kr.id.toString() === initialKeyResultId.toString());
+             if (exists) {
+                 setData('keyresult_id', initialKeyResultId.toString());
+             }
+        }
+    }, [filteredKeyResults, initialKeyResultId]);
 
     // Fetch objectives when five year plan changes
     useEffect(() => {

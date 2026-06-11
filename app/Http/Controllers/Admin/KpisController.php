@@ -24,7 +24,7 @@ class KpisController extends Controller
     }
 
     // Show the KPI creation form
-    public function create()
+    public function create(Request $request)
     {
         $fiveyearPlans = FiveYearPlan::select('five_year_plan_id as id', 'five_year_plan_name')->get();
         $objectives = ObjectiveResource::collection(Objectives::all());
@@ -37,7 +37,10 @@ class KpisController extends Controller
             'fiveyearPlans' => $fiveyearPlans,
             'financialYears' => $financialYears,
             'initialObjectives' => [], // Empty array to be populated via API
-            'initialKeyResults' => []  // Empty array to be populated via API
+            'initialKeyResults' => [], // Empty array to be populated via API
+            'initialPlanId' => $request->query('plan_id'),
+            'initialObjectiveId' => $request->query('objective_id'),
+            'initialKeyResultId' => $request->query('key_result_id')
         ]);
     }
 

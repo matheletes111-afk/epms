@@ -405,7 +405,7 @@ export default function StrategyUpdate({ fiveYearPlans }) {
             {selectedTab === "objective" && (
               <div>
                 <div className="mb-4 flex justify-end">
-                  <Link href={route('objectives.create')}>
+                  <Link href={route('objectives.create', { plan_id: selectedPlanId })}>
                     <Button
                       size="sm"
                       variant="outline"
@@ -549,7 +549,7 @@ export default function StrategyUpdate({ fiveYearPlans }) {
                 )}
 
                 <div className="mb-4 flex justify-end">
-                  <Link href={route('keyresults.create')}>
+                  <Link href={route('keyresults.create', { plan_id: selectedPlanId, objective_id: selectedObjectiveId })}>
                     <Button
                       size="sm"
                       variant="outline"
@@ -730,7 +730,7 @@ export default function StrategyUpdate({ fiveYearPlans }) {
                 )}
 
                 <div className="mb-4 flex justify-end">
-                  <Link href={route('kpis.create')}>
+                  <Link href={route('kpis.create', { plan_id: selectedPlanId, objective_id: selectedObjectiveId, key_result_id: selectedKeyResultId })}>
                     <Button
                       size="sm"
                       variant="outline"

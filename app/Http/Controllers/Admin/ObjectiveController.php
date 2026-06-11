@@ -20,12 +20,13 @@ class ObjectiveController extends Controller
         ]);
     }
 
-    public function create()
+    public function create(Request $request)
     {
         $fiveyearPlans = FiveYearPlan::select('five_year_plan_id as id', 'five_year_plan_name')->get();
 
         return Inertia::render('Admin/ObjectiveCreate', [
-            'fiveyearPlans' => $fiveyearPlans
+            'fiveyearPlans' => $fiveyearPlans,
+            'initialPlanId' => $request->query('plan_id')
         ]);
     }
 

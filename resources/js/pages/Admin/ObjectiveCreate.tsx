@@ -24,11 +24,19 @@ interface Objective {
     objective_desc?: string;
 }
 
-export default function ObjectiveForm({ fiveyearPlans, objective = null }: { fiveyearPlans: FiveYearPlan[], objective: Objective | null }) {
+export default function ObjectiveForm({ 
+    fiveyearPlans, 
+    objective = null, 
+    initialPlanId = '' 
+}: { 
+    fiveyearPlans: FiveYearPlan[], 
+    objective: Objective | null,
+    initialPlanId?: string | number
+}) {
     const isEditing = !!objective;
 
     const { data, setData, post, put, processing, errors } = useForm({
-        five_year_plan: objective?.five_year_plan ? Number(objective.five_year_plan) : '',
+        five_year_plan: objective?.five_year_plan ? Number(objective.five_year_plan) : (initialPlanId ? Number(initialPlanId) : ''),
         objective: objective?.objective || '',
         objective_desc: objective?.objective_desc || '',
     });
