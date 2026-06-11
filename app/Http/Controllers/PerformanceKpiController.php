@@ -47,16 +47,35 @@ class PerformanceKpiController extends Controller
         ]);
     }
 
-    public function create()
+    public function create(Request $request)
     {
         $fiveYearPlans = FiveYearPlan::all();
         $financialYears = MstFinancialYear::all();
         $initialKeyResults = collect();
 
+        // Capture initial values from request
+        $initialPlanId = $request->query('plan_id');
+        $initialFiscalYearId = $request->query('fiscal_year_id');
+        $perfObjId = $request->query('performance_objective_id');
+        $initialKeyResultId = $request->query('performance_key_result_id');
+
+        // Resolve performance_objective_id to strategy_key_results_id if provided
+        $initialStrategyKeyResultId = null;
+        if ($perfObjId) {
+            $perfObj = PerformanceObjective::find($perfObjId);
+            if ($perfObj) {
+                $initialStrategyKeyResultId = $perfObj->strategy_key_results_id;
+            }
+        }
+
         return Inertia::render('Admin/PerformanceKpis/Form', [
             'fiveYearPlans' => $fiveYearPlans,
             'initialFinancialYears' => $financialYears,
             'initialKeyResults' => $initialKeyResults,
+            'initialPlanId' => $initialPlanId,
+            'initialFiscalYearId' => $initialFiscalYearId,
+            'initialPerformanceObjectiveId' => $initialStrategyKeyResultId ?? $perfObjId,
+            'initialPerformanceKeyResultId' => $initialKeyResultId,
             'isEditing' => false
         ]);
     }

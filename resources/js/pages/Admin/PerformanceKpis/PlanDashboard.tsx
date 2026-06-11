@@ -673,6 +673,7 @@ export default function PlanDashboard() {
                                         fiscal_year_id: filters.fiscalYearId,
                                         objective_id: activeTab === 'keyresults' ? filters.objectiveId : undefined,
                                         performance_objective_id: (activeTab === 'keyresults' || activeTab === 'kpis') ? filters.objectiveId : undefined,
+                                        performance_key_result_id: activeTab === 'kpis' ? filters.keyResultId : undefined,
                                     })}>
                                         <Button variant="outline" className="flex items-center gap-2" disabled={isLoading}>
                                             <Plus className="w-4 h-4" /> Add New

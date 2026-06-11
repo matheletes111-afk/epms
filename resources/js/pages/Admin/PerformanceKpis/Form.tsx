@@ -76,8 +76,17 @@ export default function PerformanceKpiForm({
     fiveYearPlans,
     initialFinancialYears,
     initialKeyResults,
+    initialPlanId = '',
+    initialFiscalYearId = '',
+    initialPerformanceObjectiveId = '',
+    initialPerformanceKeyResultId = '',
     isEditing,
-}: PerformanceKpiFormProps) {
+}: PerformanceKpiFormProps & {
+    initialPlanId?: string;
+    initialFiscalYearId?: string;
+    initialPerformanceObjectiveId?: string;
+    initialPerformanceKeyResultId?: string;
+}) {
     const [filteredObjectives, setFilteredObjectives] = useState<Array<{
         id: string;
         key_result: string;
@@ -91,7 +100,7 @@ export default function PerformanceKpiForm({
     });
 
     const { data, setData, post, put, processing, errors } = useForm({
-        performance_key_results_id: performanceKpi?.performance_key_results_id || '',
+        performance_key_results_id: performanceKpi?.performance_key_results_id || initialPerformanceKeyResultId || '',
         key_performance_indicator: performanceKpi?.key_performance_indicator || '',
         kpi_description: performanceKpi?.kpi_description || '',
         kpi_weightage: performanceKpi?.kpi_weightage || 0,
@@ -107,10 +116,40 @@ export default function PerformanceKpiForm({
         current_budget: performanceKpi?.current_budget || 0,
         data_source: performanceKpi?.data_source || '',
         measurement_unit: performanceKpi?.measurement_unit || '',
-        fiscal_year_id: performanceKpi?.performance_key_result.performance_objective?.financial_year_id || '',
-        five_year_plan_id: performanceKpi?.performance_key_result?.performance_objective?.five_year_plan_id || '',
-        performance_objectives_id: performanceKpi?.performance_key_result?.performance_objective.strategy_key_results_id || '',
+        fiscal_year_id: performanceKpi?.performance_key_result?.performance_objective?.financial_year_id || initialFiscalYearId || '',
+        five_year_plan_id: performanceKpi?.performance_key_result?.performance_objective?.five_year_plan_id || initialPlanId || '',
+        performance_objectives_id: performanceKpi?.performance_key_result?.performance_objective?.strategy_key_results_id || initialPerformanceObjectiveId || '',
     });
+
+    // Handle initial objective population
+    useEffect(() => {
+        if (initialPerformanceObjectiveId && !data.performance_objectives_id && filteredObjectives.length > 0) {
+            const exists = filteredObjectives.some(obj => obj.id.toString() === initialPerformanceObjectiveId.toString());
+            if (exists) {
+                setData('performance_objectives_id', initialPerformanceObjectiveId.toString());
+            }
+        }
+    }, [filteredObjectives, initialPerformanceObjectiveId]);
+
+    // Handle initial key result population
+    useEffect(() => {
+        if (initialPerformanceKeyResultId && !data.performance_key_results_id && filteredKeyResults.length > 0) {
+            const exists = filteredKeyResults.some(kr => kr.performance_key_results_id.toString() === initialPerformanceKeyResultId.toString());
+            if (exists) {
+                setData('performance_key_results_id', initialPerformanceKeyResultId.toString());
+            }
+        }
+    }, [filteredKeyResults, initialPerformanceKeyResultId]);
+
+    // Handle initial fiscal year population
+    useEffect(() => {
+        if (initialFiscalYearId && !data.fiscal_year_id && filteredFinancialYears.length > 0) {
+            const exists = filteredFinancialYears.some(fy => fy.fiscal_year_id.toString() === initialFiscalYearId.toString());
+            if (exists) {
+                setData('fiscal_year_id', initialFiscalYearId.toString());
+            }
+        }
+    }, [filteredFinancialYears, initialFiscalYearId]);
     // performance_key_result.performance_objective.financial_year_id
     // performance_key_result.performance_objective.strategy_key_result
     // performance_key_result.performance_objectives_id
@@ -228,7 +267,7 @@ export default function PerformanceKpiForm({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" disabled={processing} className="w-full justify-between">
-                {fiveYearPlans.find(plan => plan.five_year_plan_id === data.five_year_plan_id)?.five_year_plan_name || 'Select a plan'}
+                {fiveYearPlans.find(plan => plan.five_year_plan_id?.toString() === data.five_year_plan_id?.toString())?.five_year_plan_name || 'Select a plan'}
                 <ChevronDown className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -236,7 +275,7 @@ export default function PerformanceKpiForm({
               {fiveYearPlans.map(plan => (
                 <DropdownMenuItem
                   key={plan.five_year_plan_id}
-                  onSelect={() => setData('five_year_plan_id', plan.five_year_plan_id)}
+                  onSelect={() => setData('five_year_plan_id', plan.five_year_plan_id.toString())}
                 >
                   {plan.five_year_plan_name}
                 </DropdownMenuItem>
@@ -254,7 +293,7 @@ export default function PerformanceKpiForm({
               <Button variant="outline" className="w-full justify-between" disabled={processing || isLoading.financialYears || !data.five_year_plan_id}>
                 {isLoading.financialYears
                   ? 'Loading...'
-                  : filteredFinancialYears.find(fy => fy.fiscal_year_id === data.fiscal_year_id)?.fiscal_year || 'Select a financial year'}
+                  : filteredFinancialYears.find(fy => fy.fiscal_year_id?.toString() === data.fiscal_year_id?.toString())?.fiscal_year || 'Select a financial year'}
                 <ChevronDown className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -263,7 +302,7 @@ export default function PerformanceKpiForm({
                 filteredFinancialYears.map(fy => (
                   <DropdownMenuItem
                     key={fy.fiscal_year_id}
-                    onSelect={() => setData('fiscal_year_id', fy.fiscal_year_id)}
+                    onSelect={() => setData('fiscal_year_id', fy.fiscal_year_id.toString())}
                   >
                     {fy.fiscal_year}
                   </DropdownMenuItem>
@@ -286,7 +325,7 @@ export default function PerformanceKpiForm({
               <Button variant="outline" disabled={processing || isLoading.objectives || !data.five_year_plan_id} className="w-full justify-between">
                 {isLoading.objectives
                   ? 'Loading...'
-                  : filteredObjectives.find(obj => obj.id === data.performance_objectives_id)?.key_result || 'Select an objective'}
+                  : filteredObjectives.find(obj => obj.id?.toString() === data.performance_objectives_id?.toString())?.key_result || 'Select an objective'}
                 <ChevronDown className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -295,7 +334,7 @@ export default function PerformanceKpiForm({
                 filteredObjectives.map(obj => (
                   <DropdownMenuItem
                     key={obj.id}
-                    onSelect={() => setData('performance_objectives_id', obj.id)}
+                    onSelect={() => setData('performance_objectives_id', obj.id.toString())}
                   >
                     {obj.key_result}
                   </DropdownMenuItem>
