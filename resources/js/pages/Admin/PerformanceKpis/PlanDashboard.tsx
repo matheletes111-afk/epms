@@ -441,8 +441,8 @@ export default function PlanDashboard() {
         _objectiveId: kr.performance_objective?.performance_objective_id,
         'Key Result': kr.key_result,
         Description: kr.key_result_description || '-',
-        Objective: kr.performance_objective?.objective_description || '-',
-        'Financial Year': kr.financialYear?.fiscal_year || '-',
+        Objective: kr.performance_objective?.strategy_key_result?.key_result || '-',
+        'Financial Year': kr.financial_year?.fiscal_year || '-',
         Status: kr.review_status || '-',
     }));
 

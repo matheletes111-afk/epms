@@ -178,7 +178,7 @@ class PerformanceDashboardController extends Controller
                 return $objectives;
 
             case 'keyresults':
-                $query = PerformanceKeyresult::with(['PerformanceObjective', 'financialYear']);
+                $query = PerformanceKeyresult::with(['performanceObjective.strategyKeyResult', 'financialYear']);
                 $this->applyCommonFilters($query, $request, 'keyresult');
                 return $query->get();
 
