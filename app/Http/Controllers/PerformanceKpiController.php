@@ -11,6 +11,7 @@ use App\Models\PerformanceKeyresult;
 use App\Models\PerformanceObjective;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class PerformanceKpiController extends Controller
@@ -290,12 +291,8 @@ class PerformanceKpiController extends Controller
         )->get()
         : collect();
 
-    // ✅ Divisions for the table, filtered by user's department, including department relation
-    $divisions = $user->department_id
-        ? MstDivision::with('department')
-            ->where('department_id', $user->department_id)
-            ->get()
-        : collect();
+    // ✅ Divisions for the table, all divisions
+    $divisions = MstDivision::with('department')->get();
 
     return Inertia::render('Admin/PerformanceKpis/PlanApproval', [
         'fiveYearPlans' => $fiveYearPlans,
@@ -315,49 +312,32 @@ class PerformanceKpiController extends Controller
 }
 
 
-    public function getDivisionsByDepartment($departmentId)
+    public function getDepartmentsByPlanYear(Request $request)
     {
-        try {
-            // Validate department ID is not empty
-            if (empty($departmentId)) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Department ID is required',
-                    'data' => []
-                ], 400);
-            }
+        $planId = $request->input('planId');
+        $yearId = $request->input('yearId');
 
-            // Fetch divisions with department relationship
-            $divisions = MstDivision::with('department')
-                ->where('department_id', $departmentId)
-                ->orderBy('division_name', 'asc')
-                ->get();
-
-            // Format the response
-            $formattedDivisions = $divisions->map(function ($division) {
-                return [
-                    'division_id' => $division->division_id,
-                    'division_name' => $division->division_name,
-                    'department' => $division->department ? [
-                        'department_id' => $division->department->department_id,
-                        'department_name' => $division->department->department_name
-                    ] : null
-                ];
-            });
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Divisions retrieved successfully',
-                'data' => $formattedDivisions
-            ]);
-
-        } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to retrieve divisions: ' . $e->getMessage(),
-                'data' => []
-            ], 500);
+        if (!$planId || !$yearId) {
+            return response()->json(['data' => []]);
         }
+
+        $departments = DB::table('tbl_performance_objectives')
+            ->join('keyresults', 'tbl_performance_objectives.strategy_key_results_id', '=', 'keyresults.id')
+            ->where('tbl_performance_objectives.five_year_plan_id', $planId)
+            ->where('tbl_performance_objectives.financial_year_id', $yearId)
+            ->whereNotNull('keyresults.responsible_department')
+            ->select('keyresults.responsible_department')
+            ->distinct()
+            ->get();
+
+        // Assuming responsible_department is an ID mapping to mst_departments.department_id
+        $departmentIds = $departments->pluck('responsible_department');
+
+        $departmentData = \App\Models\MstDepartment::whereIn('department_id', $departmentIds)->get();
+
+        return response()->json([
+            'data' => $departmentData
+        ]);
     }
 
     public function reviewSubmitted($performanceKpi, $department_id, $division_id, $plan_id, $financial_year_id)

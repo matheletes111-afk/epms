@@ -233,6 +233,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/financial-years/by-plan/{planId}', [PerformanceObjectiveController::class, 'getFinancialYearsByPlan'])
         ->name('financial-years.by-plan');
 
+    Route::get('/departments/by-plan-year', [PerformanceKpiController::class, 'getDepartmentsByPlanYear'])
+        ->name('departments.by-plan-year');
+
     Route::get('/divisions/by-department/{departmentId}', [PerformanceKpiController::class, 'getDivisionsByDepartment'])
         ->name('divisions.by-department');
 

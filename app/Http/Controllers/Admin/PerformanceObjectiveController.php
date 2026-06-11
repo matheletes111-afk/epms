@@ -289,27 +289,26 @@ class PerformanceObjectiveController extends Controller
         $planId = $request->query('plan_id');
         $financialYearId = $request->query('financial_year_id');
 
-        // Fetch objectives that have at least one KPI with review_status = 'submitted'
+        // Fetch objectives that have at least one KPI linked to the department and fiscal year via Key Result
         $objectives = PerformanceObjective::with([
             'strategyKeyResult',
             'fiveYearPlan',
             'financialYear',
             'performanceKeyResults.performanceKpis' => function ($query) {
-                // $query->where('review_status', "submitted")->with([
-                //     'creator',
-                //     'reviewer',
-                //     'modifier'
-                // ]);
+                // You can add KPI filtering here if needed
             }
         ])
-            ->where('department_id', $departmentId)
-            // ->where('division_id', $divisionId)
-            ->where('five_year_plan_id', $planId)
-            ->where('financial_year_id', $financialYearId)
-            ->whereHas('performanceKeyResults.performanceKpis', function ($query) {
-                // $query->where('review_status', "submitted");
-            })
-            ->get();
+        ->where('five_year_plan_id', $planId)
+        // ->where('financial_year_id', $financialYearId) // Removed to allow Objectives without fiscal year
+        ->whereExists(function ($query) use ($departmentId, $financialYearId) {
+            $query->select(\Illuminate\Support\Facades\DB::raw(1))
+                ->from('tbl_performance_key_results')
+                ->join('key_result_departments', 'tbl_performance_key_results.performance_key_results_id', '=', 'key_result_departments.keyresult_id')
+                ->whereColumn('tbl_performance_objectives.performance_objective_id', 'tbl_performance_key_results.performance_objectives_id')
+                ->where('key_result_departments.department_id', $departmentId)
+                ->where('tbl_performance_key_results.fiscal_year_id', $financialYearId);
+        })
+        ->get();
 
         return inertia('Admin/PerformanceKpis/PerformanceKPIsApproval', [
             'department_id' => $departmentId,
