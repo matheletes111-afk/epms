@@ -87,44 +87,57 @@ class PerformanceReviewApprovalController extends Controller
             'strategyKeyResult',
             'fiveYearPlan',
             'financialYear',
-            'performanceKeyResults.performanceKpis' => function ($query) use ($performanceReviewType) {
-                $query->with([
-                    'performanceKeyResult.performanceObjective.fiveYearPlan',
-                    'performanceKeyResult.performanceObjective.strategyKeyResult',
-                    'reviews' => function ($q) use ($performanceReviewType) {
-                        $q->latest('updated_on');
-                        
-                        if ($performanceReviewType) {
-                            switch ($performanceReviewType) {
-                                case '1':
-                                    $q->whereIn('review_quarter', [1, 2, 3, 4]);
-                                    break;
-                                case '2':
-                                    $q->whereIn('review_half_year', [1, 2]);
-                                    break;
-                                case '3':
-                                    $q->whereIn('review_year', [1]);
-                                    break;
+            'performanceKeyResults' => function ($query) use ($financialYearId, $performanceReviewType) {
+                $query->where('fiscal_year_id', $financialYearId)
+                      ->with([
+                    'performanceKpis' => function ($q) use ($performanceReviewType) {
+                        $q->with([
+                            'performanceKeyResult.performanceObjective.fiveYearPlan',
+                            'performanceKeyResult.performanceObjective.strategyKeyResult',
+                            'reviews' => function ($rq) use ($performanceReviewType) {
+                                $rq->latest('updated_on');
+                                
+                                if ($performanceReviewType) {
+                                    switch ($performanceReviewType) {
+                                        case '1':
+                                            $rq->whereIn('review_quarter', [1, 2, 3, 4]);
+                                            break;
+                                        case '2':
+                                            $rq->whereIn('review_half_year', [1, 2]);
+                                            break;
+                                        case '3':
+                                            $rq->whereIn('review_year', [1]);
+                                            break;
+                                    }
+                                }
+                            },
+                            'updates' => function($uq) {
+                                $uq->latest('created_on');
                             }
-                        }
-                    },
-                    'updates' => function($query) {
-                        $query->latest('created_on')->first();
+                        ])->whereHas('reviews', function($rq) {
+                            $rq->whereNotNull('performance_review_id'); // Ensure reviews exist
+                        });
                     }
-                ])->whereHas('reviews', function($q) {
-                    $q->whereNotNull('performance_review_id'); // Ensure reviews exist
-                });
+                ]);
             }
         ])
-        ->where('department_id', $departmentId)
-        // ->where('division_id', $divisionId)
+        ->where(function ($q) use ($departmentId) {
+            $q->whereJsonContains('responsible_departments', (string) $departmentId)
+              ->orWhereJsonContains('responsible_departments', (int) $departmentId)
+              ->orWhere('department_id', $departmentId);
+        })
         ->where('five_year_plan_id', $planId)
-        ->where('financial_year_id', $financialYearId)
-        ->whereHas('performanceKeyResults.performanceKpis', function ($query) {
-            // $query->where('review_status', 'submitted')
-            //       ->whereHas('reviews', function($q) {
-            //           $q->whereNotNull('performance_review_id'); // Ensure at least one review exists
-            //       });
+        ->where(function($q) use ($financialYearId) {
+            $q->where('financial_year_id', $financialYearId)
+              ->orWhere('financial_year_id', 0);
+        })
+        ->whereHas('performanceKeyResults', function ($query) use ($financialYearId) {
+            $query->where('fiscal_year_id', $financialYearId)
+                  ->whereHas('performanceKpis', function($q) {
+                      $q->whereHas('reviews', function($rq) {
+                          $rq->whereNotNull('performance_review_id');
+                      });
+                  });
         })
         ->get();
 

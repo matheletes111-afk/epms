@@ -18,74 +18,21 @@ class PerformanceDashboardController extends Controller
 {
     // PerformanceDashboardController.php
 
-    private function ensureDefaultFilters(Request $request)
-    {
-        if (!$request->filled('planId')) {
-            // Find "13th Five Year Plan" specifically
-            $defaultPlan = FiveYearPlan::where('five_year_plan_name', 'like', '%13th%')
-                ->first();
-
-            // Fallback to the latest plan if "13th" is not found
-            if (!$defaultPlan) {
-                $defaultPlan = FiveYearPlan::orderBy('start_date', 'desc')->first();
-            }
-
-            if ($defaultPlan) {
-                $request->merge(['planId' => (string)$defaultPlan->five_year_plan_id]);
-
-                if (!$request->filled('fiscalYearId')) {
-                    // Find "2025-2026" under that plan
-                    $defaultFy = DB::table('mst_fiscal_year')
-                        ->where('five_year_plan_id', $defaultPlan->five_year_plan_id)
-                        ->where('fiscal_year', 'like', '%2025-2026%')
-                        ->first();
-
-                    // Fallback to the first available fiscal year under that plan if "2025-2026" is not found
-                    if (!$defaultFy) {
-                        $defaultFy = DB::table('mst_fiscal_year')
-                            ->where('five_year_plan_id', $defaultPlan->five_year_plan_id)
-                            ->orderBy('start_date', 'asc')
-                            ->first();
-                    }
-
-                    if ($defaultFy) {
-                        $request->merge(['fiscalYearId' => (string)$defaultFy->fiscal_year_id]);
-                    }
-                }
-            }
-        } elseif (!$request->filled('fiscalYearId')) {
-            // If planId is present but fiscalYearId is missing, let's also try to default to "2025-2026" if it exists under this plan
-            $defaultFy = DB::table('mst_fiscal_year')
-                ->where('five_year_plan_id', $request->planId)
-                ->where('fiscal_year', 'like', '%2025-2026%')
-                ->first();
-
-            if (!$defaultFy) {
-                $defaultFy = DB::table('mst_fiscal_year')
-                    ->where('five_year_plan_id', $request->planId)
-                    ->orderBy('start_date', 'asc')
-                    ->first();
-            }
-
-            if ($defaultFy) {
-                $request->merge(['fiscalYearId' => (string)$defaultFy->fiscal_year_id]);
-            }
-        }
-    }
-
     public function index(Request $request)
     {
-        $this->ensureDefaultFilters($request);
         $filterOptions = $this->getFilterOptions($request);
 
-        $tab = $request->input('tab', 'objectives');
-        $data = $this->getTabData($tab, $request);
+        // Only fetch data if at least one filter is selected
+        $data = [];
+        if ($request->anyFilled(['planId', 'fiscalYearId', 'departmentId', 'divisionId'])) {
+            $data = $this->getTabData($request->input('tab', 'objectives'), $request);
+        }
 
         return Inertia::render('Admin/PerformanceKpis/PlanDashboard', array_merge($filterOptions, [
-            'tab' => $tab,
-            Str::plural($tab) => $data,
-            'filters' => $request->only(['planId', 'fiscalYearId', 'departmentId', 'divisionId', 'objectiveId', 'keyResultId']),
-            'hasFilters' => true
+            'tab' => $request->input('tab', 'objectives'),
+            'data' => $data,
+            'filters' => $request->only(['planId', 'fiscalYearId', 'departmentId', 'divisionId']),
+            'hasFilters' => $request->anyFilled(['planId', 'fiscalYearId', 'departmentId', 'divisionId'])
         ]));
     }
 
@@ -138,15 +85,13 @@ class PerformanceDashboardController extends Controller
     // Shared methods
     protected function renderTabView(string $tab, Request $request)
     {
-        $this->ensureDefaultFilters($request);
         $filterOptions = $this->getFilterOptions($request);
         $data = $this->getTabData($tab, $request);
 
         return Inertia::render('Admin/PerformanceKpis/PlanDashboard', array_merge($filterOptions, [
             'tab' => $tab,
             Str::plural($tab) => $data,
-            'filters' => $request->only(['planId', 'fiscalYearId', 'departmentId', 'divisionId', 'objectiveId', 'keyResultId']),
-            'hasFilters' => true
+            'filters' => $request->only(['planId', 'fiscalYearId', 'departmentId', 'divisionId'])
         ]));
     }
 
@@ -156,28 +101,12 @@ class PerformanceDashboardController extends Controller
 
         switch ($tab) {
             case 'objectives':
-                $query = PerformanceObjective::with(['department', 'division', 'financialYear', 'strategyKeyResult']);
+                $query = PerformanceObjective::with(['department', 'division', 'financialYear','strategyKeyResult']);
                 $this->applyCommonFilters($query, $request, 'objective');
-                
-                $objectives = $query->get();
-                $allDepartments = MstDepartment::pluck('department_name', 'department_id')->toArray();
-                
-                $objectives->transform(function($obj) use ($allDepartments) {
-                    if ($obj->responsible_departments && is_array($obj->responsible_departments)) {
-                        $names = array_map(function($id) use ($allDepartments) {
-                            return $allDepartments[$id] ?? 'Unknown';
-                        }, $obj->responsible_departments);
-                        $obj->responsible_department_names = implode(', ', $names);
-                    } else {
-                        $obj->responsible_department_names = $obj->department->department_name ?? '-';
-                    }
-                    return $obj;
-                });
-                
-                return $objectives;
+                return $query->get();
 
             case 'keyresults':
-                $query = PerformanceKeyresult::with(['performanceObjective.strategyKeyResult', 'financialYear']);
+                $query = PerformanceKeyresult::with(['PerformanceObjective', 'financialYear']);
                 $this->applyCommonFilters($query, $request, 'keyresult');
                 return $query->get();
 
@@ -225,7 +154,10 @@ class PerformanceDashboardController extends Controller
 
         if ($request->fiscalYearId) {
             match ($type) {
-                'objective' => null, // Ignore fiscal year for objectives as requested
+                'objective' => $query->where(function($q) use ($request) {
+                    $q->where('financial_year_id', $request->fiscalYearId)
+                      ->orWhere('financial_year_id', 0);
+                }),
                 'keyresult' => $query->where('fiscal_year_id', $request->fiscalYearId),
                 'kpi' => $query->whereHas('performanceKeyResult', fn($q) =>
                     $q->where('fiscal_year_id', $request->fiscalYearId)),
@@ -234,15 +166,25 @@ class PerformanceDashboardController extends Controller
 
         if ($request->departmentId) {
             match ($type) {
-                'objective' => $query->where(function($q) use ($request) {
-                    $q->where('department_id', $request->departmentId)
-                      ->orWhereJsonContains('responsible_departments', (string)$request->departmentId)
-                      ->orWhereJsonContains('responsible_departments', (int)$request->departmentId);
-                }),
+                'objective' => $query->where(fn($q) => 
+                    $q->whereJsonContains('responsible_departments', (string) $request->departmentId)
+                      ->orWhereJsonContains('responsible_departments', (int) $request->departmentId)
+                      ->orWhere('department_id', $request->departmentId)
+                ),
                 'keyresult' => $query->whereHas('performanceObjective', fn($q) =>
-                    $q->where('department_id', $request->departmentId)),
+                    $q->where(fn($sq) => 
+                        $sq->whereJsonContains('responsible_departments', (string) $request->departmentId)
+                           ->orWhereJsonContains('responsible_departments', (int) $request->departmentId)
+                           ->orWhere('department_id', $request->departmentId)
+                    )
+                ),
                 'kpi' => $query->whereHas('performanceKeyResult.performanceObjective', fn($q) =>
-                    $q->where('department_id', $request->departmentId)),
+                    $q->where(fn($sq) => 
+                        $sq->whereJsonContains('responsible_departments', (string) $request->departmentId)
+                           ->orWhereJsonContains('responsible_departments', (int) $request->departmentId)
+                           ->orWhere('department_id', $request->departmentId)
+                    )
+                ),
             };
         }
 
@@ -296,77 +238,97 @@ class PerformanceDashboardController extends Controller
             'financialYear',
         ]);
 
+        // Add filters for plan and year
+        $query->where('five_year_plan_id', $planId)
+            ->where(function($q) use ($financialYear) {
+                $q->where('financial_year_id', $financialYear)
+                  ->orWhere('financial_year_id', 0);
+            });
+
+        // Ensure objective has at least one key result for this financial year
+        // and that key result has at least one KPI
+        $query->whereHas('performanceKeyResults', function($q) use ($financialYear) {
+            $q->where('fiscal_year_id', $financialYear)
+              ->whereHas('performanceKpis');
+        });
+
         // Add KPI and review-related filters only if review_type is passed
         if ($performanceReviewType) {
             $query->with([
-                'performanceKeyResults.performanceKpis' => function ($kpiQuery) use ($performanceReviewType) {
-                    // Ensure only KPIs with valid reviews are loaded
-                    $kpiQuery->whereHas('reviews', function ($q) use ($performanceReviewType) {
-                        switch ($performanceReviewType) {
-                            case '1':
-                                $q->whereNotNull('review_quarter')->whereIn('review_quarter', [1, 2, 3, 4]);
-                                break;
-                            case '2':
-                                $q->whereNotNull('review_half_year')->whereIn('review_half_year', [1, 2]);
-                                break;
-                            case '3':
-                                $q->whereNotNull('review_year')->whereIn('review_year', [1]);
-                                break;
-                        }
-                    });
+                'performanceKeyResults' => function ($krQuery) use ($financialYear, $performanceReviewType) {
+                    $krQuery->where('fiscal_year_id', $financialYear)
+                            ->with(['performanceKpis' => function ($kpiQuery) use ($performanceReviewType) {
+                        // Ensure only KPIs with valid reviews are loaded
+                        $kpiQuery->whereHas('reviews', function ($q) use ($performanceReviewType) {
+                            switch ($performanceReviewType) {
+                                case '1':
+                                    $q->whereNotNull('review_quarter')->whereIn('review_quarter', [1, 2, 3, 4]);
+                                    break;
+                                case '2':
+                                    $q->whereNotNull('review_half_year')->whereIn('review_half_year', [1, 2]);
+                                    break;
+                                case '3':
+                                    $q->whereNotNull('review_year')->whereIn('review_year', [1]);
+                                    break;
+                            }
+                        });
 
-                    // Load nested relations with review filters
-                    $kpiQuery->with([
-                        'creator',
-                        'reviewer',
-                        'modifier',
-                        'updates' => function ($q) {
-                        $q->with(['creator', 'modifier']);
-                    },
-                        'reviews' => function ($q) use ($performanceReviewType) {
-                        $q->latest('updated_on');
+                        // Load nested relations with review filters
+                        $kpiQuery->with([
+                            'creator',
+                            'reviewer',
+                            'modifier',
+                            'updates' => function ($q) {
+                            $q->with(['creator', 'modifier']);
+                        },
+                            'reviews' => function ($q) use ($performanceReviewType) {
+                            $q->latest('updated_on');
 
-                        switch ($performanceReviewType) {
-                            case '1':
-                                $q->whereNotNull('review_quarter')->whereIn('review_quarter', [1, 2, 3, 4]);
-                                break;
-                            case '2':
-                                $q->whereNotNull('review_half_year')->whereIn('review_half_year', [1, 2]);
-                                break;
-                            case '3':
-                                $q->whereNotNull('review_year')->whereIn('review_year', [1]);
-                                break;
+                            switch ($performanceReviewType) {
+                                case '1':
+                                    $q->whereNotNull('review_quarter')->whereIn('review_quarter', [1, 2, 3, 4]);
+                                    break;
+                                case '2':
+                                    $q->whereNotNull('review_half_year')->whereIn('review_half_year', [1, 2]);
+                                    break;
+                                case '3':
+                                    $q->whereNotNull('review_year')->whereIn('review_year', [1]);
+                                    break;
+                            }
                         }
-                    }
-                    ]);
+                        ]);
+                    }]);
                 }
             ]);
         } else {
             // If no review_type is provided, load KPIs normally
             $query->with([
-                'performanceKeyResults.performanceKpis' => function ($kpiQuery) {
-                    $kpiQuery->with([
-                        'creator',
-                        'reviewer',
-                        'modifier',
-                        'updates' => function ($q) {
-                            $q->with(['creator', 'modifier']);
-                        },
-                        'reviews' => function ($q) {
-                            $q->latest('updated_on');
-                        }
-                    ]);
+                'performanceKeyResults' => function ($krQuery) use ($financialYear) {
+                    $krQuery->where('fiscal_year_id', $financialYear)
+                            ->with(['performanceKpis' => function ($kpiQuery) {
+                        $kpiQuery->with([
+                            'creator',
+                            'reviewer',
+                            'modifier',
+                            'updates' => function ($q) {
+                                $q->with(['creator', 'modifier']);
+                            },
+                            'reviews' => function ($q) {
+                                $q->latest('updated_on');
+                            }
+                        ]);
+                    }]);
                 }
             ]);
         }
 
-        // Add filters for plan and year
-        $query->where('five_year_plan_id', $planId)
-            ->where('financial_year_id', $financialYear);
-
         // Optional filters
         if ($request->has('department_id')) {
-            $query->where('department_id', $request->department_id);
+            $query->where(function($q) use ($request) {
+                $q->whereJsonContains('responsible_departments', (string) $request->department_id)
+                  ->orWhereJsonContains('responsible_departments', (int) $request->department_id)
+                  ->orWhere('department_id', $request->department_id);
+            });
         }
         if ($request->has('division_id')) {
             $query->where('division_id', $request->division_id);
@@ -451,12 +413,19 @@ class PerformanceDashboardController extends Controller
             }
 
             if ($request->has('departmentId') && $request->departmentId) {
-                $query->where('department_id', $request->departmentId);
+                $query->where(function($q) use ($request) {
+                    $q->whereJsonContains('responsible_departments', (string) $request->departmentId)
+                      ->orWhereJsonContains('responsible_departments', (int) $request->departmentId)
+                      ->orWhere('department_id', $request->departmentId);
+                });
             }
 
             if ($request->has('divisionId') && $request->divisionId) {
                 $query->where('division_id', $request->divisionId);
             }
+
+            // Filter out objectives without key results and KPIs
+            $query->whereHas('performanceKeyResults.performanceKpis');
 
             $objectives = $query->get(['performance_objective_id', 'objective_description']);
 

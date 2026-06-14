@@ -341,31 +341,10 @@ protected function buildPerformancePlanReportData(Request $request)
     // Add KPI and review-related filters only if review_type is passed
     if ($performanceReviewType) {
         $query->with([
-            'performanceKeyResults.performanceKpis' => function ($kpiQuery) use ($performanceReviewType) {
-                $kpiQuery->whereHas('reviews', function ($q) use ($performanceReviewType) {
-                    switch ($performanceReviewType) {
-                        case '1':
-                            $q->whereNotNull('review_quarter')->whereIn('review_quarter', [1, 2, 3, 4]);
-                            break;
-                        case '2':
-                            $q->whereNotNull('review_half_year')->whereIn('review_half_year', [1, 2]);
-                            break;
-                        case '3':
-                            $q->whereNotNull('review_year')->whereIn('review_year', [1]);
-                            break;
-                    }
-                });
-
-                $kpiQuery->with([
-                    'creator',
-                    'reviewer',
-                    'modifier',
-                    'updates' => function ($q) {
-                        $q->with(['creator', 'modifier']);
-                    },
-                    'reviews' => function ($q) use ($performanceReviewType) {
-                        $q->latest('updated_on');
-
+            'performanceKeyResults' => function ($krQuery) use ($financialYear, $performanceReviewType) {
+                $krQuery->where('fiscal_year_id', $financialYear)
+                        ->with(['performanceKpis' => function ($kpiQuery) use ($performanceReviewType) {
+                    $kpiQuery->whereHas('reviews', function ($q) use ($performanceReviewType) {
                         switch ($performanceReviewType) {
                             case '1':
                                 $q->whereNotNull('review_quarter')->whereIn('review_quarter', [1, 2, 3, 4]);
@@ -377,24 +356,51 @@ protected function buildPerformancePlanReportData(Request $request)
                                 $q->whereNotNull('review_year')->whereIn('review_year', [1]);
                                 break;
                         }
-                    }
-                ]);
+                    });
+
+                    $kpiQuery->with([
+                        'creator',
+                        'reviewer',
+                        'modifier',
+                        'updates' => function ($q) {
+                            $q->with(['creator', 'modifier']);
+                        },
+                        'reviews' => function ($q) use ($performanceReviewType) {
+                            $q->latest('updated_on');
+
+                            switch ($performanceReviewType) {
+                                case '1':
+                                    $q->whereNotNull('review_quarter')->whereIn('review_quarter', [1, 2, 3, 4]);
+                                    break;
+                                case '2':
+                                    $q->whereNotNull('review_half_year')->whereIn('review_half_year', [1, 2]);
+                                    break;
+                                case '3':
+                                    $q->whereNotNull('review_year')->whereIn('review_year', [1]);
+                                    break;
+                            }
+                        }
+                    ]);
+                }]);
             }
         ]);
     } else {
         $query->with([
-            'performanceKeyResults.performanceKpis' => function ($kpiQuery) {
-                $kpiQuery->with([
-                    'creator',
-                    'reviewer',
-                    'modifier',
-                    'updates' => function ($q) {
-                        $q->with(['creator', 'modifier']);
-                    },
-                    'reviews' => function ($q) {
-                        $q->latest('updated_on');
-                    }
-                ]);
+            'performanceKeyResults' => function ($krQuery) use ($financialYear) {
+                $krQuery->where('fiscal_year_id', $financialYear)
+                        ->with(['performanceKpis' => function ($kpiQuery) {
+                    $kpiQuery->with([
+                        'creator',
+                        'reviewer',
+                        'modifier',
+                        'updates' => function ($q) {
+                            $q->with(['creator', 'modifier']);
+                        },
+                        'reviews' => function ($q) {
+                            $q->latest('updated_on');
+                        }
+                    ]);
+                }]);
             }
         ]);
     }
@@ -405,7 +411,17 @@ protected function buildPerformancePlanReportData(Request $request)
     }
 
     if ($financialYear) {
-        $query->where('financial_year_id', $financialYear);
+        $query->where(function($q) use ($financialYear) {
+            $q->where('financial_year_id', $financialYear)
+              ->orWhere('financial_year_id', 0);
+        });
+
+        // Ensure objective has at least one key result for this financial year
+        // and that key result has at least one KPI
+        $query->whereHas('performanceKeyResults', function($q) use ($financialYear) {
+            $q->where('fiscal_year_id', $financialYear)
+              ->whereHas('performanceKpis');
+        });
     }
 
     // Optional filters

@@ -79,7 +79,7 @@ class PerformanceObjectiveController extends Controller
 
     public function getKeyResultsByPlan($planId)
     {
-        $keyResults = Keyresult::whereHas('fiveYearPlan', function ($query) use ($planId) {
+        $keyResults = Keyresult::whereHas('fiveyearplan', function ($query) use ($planId) {
             $query->where('five_year_plan', $planId);
         })->get();
 
@@ -184,21 +184,30 @@ class PerformanceObjectiveController extends Controller
             'five_year_plan_id' => 'required|exists:mst_five_year_plan,five_year_plan_id',
             'fiscal_year_id' => 'required|exists:mst_fiscal_year,fiscal_year_id',
             'department_id' => 'required|exists:mst_departments,department_id',
-            'division_id' => 'nullable|exists:mst_divisions,division_id',
+            'division_id' => 'required|exists:mst_divisions,division_id',
+            'objective_description' => 'required|string|max:1000',
+            'objective_remarks' => 'nullable|string|max:1000',
         ]);
+        // dd($validated);
+
+        // Get the responsible departments from the strategy key result
+        $strategyKeyResult = Keyresult::find($validated['strategy_key_results_id']);
+        $responsibleDepartments = $strategyKeyResult ? json_decode($strategyKeyResult->responsible_department, true) : [];
 
         $performanceObjective = PerformanceObjective::create([
             'strategy_key_results_id' => $validated['strategy_key_results_id'],
             'five_year_plan_id' => $validated['five_year_plan_id'],
             'financial_year_id' => $validated['fiscal_year_id'],
             'department_id' => (string)$validated['department_id'],
-            'responsible_departments' => [(string)$validated['department_id']],
-            'division_id' => $validated['division_id'] ?? null,
-            'review_status' => 1,
+            'responsible_departments' => $responsibleDepartments,
+            'division_id' => $validated['division_id'],
+            'objective_description' => $validated['objective_description'],
+            'objective_remarks' => $validated['objective_remarks'] ?? null,
+            'review_status' => 1, // Assuming 1 means "Draft" or "Pending"
             'created_by' => auth()->id(),
             'created_on' => now(),
-            'created_at' => now(),
-            'updated_at' => now(),
+            'created_at' => now(), // Explicitly set created_at
+            'updated_at' => now(), // Explicitly set updated_at
         ]);
 
         return redirect()->route('performance.dashboard.index')
@@ -257,6 +266,8 @@ class PerformanceObjectiveController extends Controller
             // 'division_id' => 'required|exists:mst_divisions,id',
             'five_year_plan_id' => 'required|exists:mst_five_year_plans,id',
             'financial_year_id' => 'required|exists:mst_financial_years,id',
+            'objective_description' => 'required|string|max:1000',
+            'objective_remarks' => 'nullable|string|max:1000',
             // 'review_status' => 'nullable|string|max:255',
         ]);
         $user = auth()->user();
@@ -279,7 +290,7 @@ class PerformanceObjectiveController extends Controller
     {
         $performanceObjective->delete();
 
-        return redirect()->route('performance.dashboard.index')
+        return redirect()->route('performance.dashboard.objectives.index')
             ->with('success', 'Performance Objective deleted successfully!');
     }
 
@@ -290,26 +301,39 @@ class PerformanceObjectiveController extends Controller
         $planId = $request->query('plan_id');
         $financialYearId = $request->query('financial_year_id');
 
-        // Fetch objectives that have at least one KPI linked to the department and fiscal year via Key Result
+        // Fetch objectives that have at least one KPI with review_status = 'submitted'
         $objectives = PerformanceObjective::with([
             'strategyKeyResult',
             'fiveYearPlan',
             'financialYear',
-            'performanceKeyResults.performanceKpis' => function ($query) {
-                // You can add KPI filtering here if needed
+            'performanceKeyResults' => function ($query) use ($financialYearId) {
+                $query->where('fiscal_year_id', $financialYearId)
+                      ->with(['performanceKpis' => function ($q) {
+                          // Uncomment if you only want to show submitted KPIs in approval page
+                          // $q->where('review_status', 'submitted');
+                      }]);
             }
         ])
-        ->where('five_year_plan_id', $planId)
-        // ->where('financial_year_id', $financialYearId) // Removed to allow Objectives without fiscal year
-        ->whereExists(function ($query) use ($departmentId, $financialYearId) {
-            $query->select(\Illuminate\Support\Facades\DB::raw(1))
-                ->from('tbl_performance_key_results')
-                ->join('key_result_departments', 'tbl_performance_key_results.performance_key_results_id', '=', 'key_result_departments.keyresult_id')
-                ->whereColumn('tbl_performance_objectives.performance_objective_id', 'tbl_performance_key_results.performance_objectives_id')
-                ->where('key_result_departments.department_id', $departmentId)
-                ->where('tbl_performance_key_results.fiscal_year_id', $financialYearId);
-        })
-        ->get();
+            ->where(function ($q) use ($departmentId) {
+                $q->whereJsonContains('responsible_departments', (string) $departmentId)
+                  ->orWhereJsonContains('responsible_departments', (int) $departmentId)
+                  ->orWhere('department_id', $departmentId);
+            })
+            ->where('five_year_plan_id', $planId)
+            ->when($divisionId > 0, function($q) use ($divisionId) {
+                return $q->where('division_id', $divisionId);
+            })
+            ->where(function($q) use ($financialYearId) {
+                $q->where('financial_year_id', $financialYearId)
+                  ->orWhere('financial_year_id', 0);
+            })
+            ->whereHas('performanceKeyResults', function ($query) use ($financialYearId) {
+                $query->where('fiscal_year_id', $financialYearId)
+                      ->whereHas('performanceKpis', function ($q) {
+                          // $q->where('review_status', 'submitted');
+                      });
+            })
+            ->get();
 
         return inertia('Admin/PerformanceKpis/PerformanceKPIsApproval', [
             'department_id' => $departmentId,

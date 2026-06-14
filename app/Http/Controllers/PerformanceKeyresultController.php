@@ -157,7 +157,13 @@ class PerformanceKeyresultController extends Controller
 
             return redirect()->route('performance.dashboard.index')->with('success', 'Performance Key Result updated successfully!');
         }
-       $performanceObjectiveData =  PerformanceObjective::where('strategy_key_results_id', $request->performance_objectives_id)->where('five_year_plan_id', $request->five_year_plan_id)->where('financial_year_id', $request->fiscal_year_id)->firstOrFail();
+       $performanceObjectiveData =  PerformanceObjective::where('strategy_key_results_id', $request->performance_objectives_id)
+            ->where('five_year_plan_id', $request->five_year_plan_id)
+            ->where(function($q) use ($request) {
+                $q->where('financial_year_id', $request->fiscal_year_id)
+                  ->orWhere('financial_year_id', 0);
+            })
+            ->firstOrFail();
             
         $keyResult->update([
             'performance_objectives_id' => $performanceObjectiveData->performance_objective_id,
