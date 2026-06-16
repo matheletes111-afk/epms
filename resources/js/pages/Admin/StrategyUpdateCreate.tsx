@@ -24,7 +24,13 @@ export default function StrategyUpdate({ fiveYearPlans }) {
   const [selectedPlanId, setSelectedPlanId] = useState(
     fiveYearPlans.length > 0 ? fiveYearPlans[0].five_year_plan_id : ""
   );
-  const [selectedTab, setSelectedTab] = useState<"objective" | "keyResult" | "kpi">("objective");
+  const [selectedTab, setSelectedTab] = useState(() => {
+    const urlTab = new URLSearchParams(window.location.search).get('tab');
+    if (urlTab === 'keyResult' || urlTab === 'kpi') {
+        return urlTab;
+    }
+    return 'objective';
+  });
   const [selectedObjectiveId, setSelectedObjectiveId] = useState("");
   const [selectedKeyResultId, setSelectedKeyResultId] = useState("");
   const [filteredKeyResults, setFilteredKeyResults] = useState([]);
@@ -43,6 +49,17 @@ export default function StrategyUpdate({ fiveYearPlans }) {
   };
 
   const statusLabel = (s: number) => (["N/A", "Achieved", "On Track", "At Risk"][s] || "N/A");
+
+  const handleTabClick = (tab: "objective" | "keyResult" | "kpi") => {
+      setSelectedTab(tab);
+      const currentUrl = new URL(window.location.href);
+      const searchParams = new URLSearchParams(currentUrl.search);
+      searchParams.set('tab', tab);
+
+      router.replace(`${currentUrl.pathname}?${searchParams.toString()}`, {
+          preserveState: true,
+      });
+  };
 
   const handleDelete = (id: number) => {
     if (confirm("Are you sure you want to delete this item?")) {
@@ -98,16 +115,20 @@ export default function StrategyUpdate({ fiveYearPlans }) {
         const data = await response.json();
 
         // Handle both Inertia and plain JSON responses
+        let keyResults = [];
         if (data.data !== undefined) {
           // Plain JSON response with data property
-          setFilteredKeyResults(data.data || []);
+          keyResults = data.data || [];
         } else if (Array.isArray(data)) {
           // Direct array response
-          setFilteredKeyResults(data);
-        } else {
-          // Other response format
-          setFilteredKeyResults([]);
+          keyResults = data;
         }
+
+        const keyResultsWithObjectiveId = keyResults.map(kr => ({
+            ...kr,
+            objective_id: selectedObjectiveId
+        }));
+        setFilteredKeyResults(keyResultsWithObjectiveId);
       } catch (err) {
         console.error("Failed to fetch key results:", err);
         setError("Failed to load key results. Please try again.");
@@ -119,7 +140,7 @@ export default function StrategyUpdate({ fiveYearPlans }) {
       // Reset to show all key results when no objective is selected
       if (selectedPlan) {
         const allKeyResults = selectedPlan.objectives.flatMap(obj =>
-          (obj.key_results || []).map(kr => ({ ...kr, objective_title: obj.objective }))
+          (obj.key_results || []).map(kr => ({ ...kr, objective_id: obj.id, objective_title: obj.objective }))
         );
         setFilteredKeyResults(allKeyResults);
       }
@@ -194,7 +215,7 @@ export default function StrategyUpdate({ fiveYearPlans }) {
 
     if (selectedPlan) {
       const allKeyResults = selectedPlan.objectives.flatMap(obj =>
-        (obj.key_results || []).map(kr => ({ ...kr, objective_title: obj.objective }))
+        (obj.key_results || []).map(kr => ({ ...kr, objective_id: obj.id, objective_title: obj.objective }))
       );
       setFilteredKeyResults(allKeyResults);
 
@@ -386,7 +407,7 @@ export default function StrategyUpdate({ fiveYearPlans }) {
             {(["objective", "keyResult", "kpi"] as const).map(tab => (
               <button
                 key={tab}
-                onClick={() => setSelectedTab(tab)}
+                onClick={() => handleTabClick(tab)}
                 className={`px-6 py-3 text-sm font-medium border-b-2 transition-colors duration-200 
           ${selectedTab === tab
                     ? 'border-blue-600 text-blue-600 bg-blue-50'
