@@ -157,34 +157,7 @@ export default function PerformanceKeyresultForm({
                             <InputError message={errors.five_year_plan_id} />
                         </div>
 
-                        {/* Financial Year */}
-                        <div className="space-y-2">
-                            <Label htmlFor="fiscal_year_id">Financial Year</Label>
-                            <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                    <Button variant="outline" className="w-full justify-between" disabled={processing || isLoading.financialYears || !data.five_year_plan_id}>
-                                        {isLoading.financialYears
-                                            ? 'Loading...'
-                                            : filteredFinancialYears.find(fy => fy.fiscal_year_id?.toString() === data.fiscal_year_id?.toString())?.fiscal_year || 'Select a financial year'}
-                                        <ChevronDown className="h-4 w-4" />
-                                    </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent className="w-full">
-                                    {filteredFinancialYears.length > 0 ? (
-                                        filteredFinancialYears.map(fy => (
-                                            <DropdownMenuItem key={fy.fiscal_year_id} onSelect={() => setData('fiscal_year_id', fy.fiscal_year_id.toString())}>
-                                                {fy.fiscal_year}
-                                            </DropdownMenuItem>
-                                        ))
-                                    ) : (
-                                        <DropdownMenuItem disabled>
-                                            {isLoading.financialYears ? 'Loading...' : 'No financial years found'}
-                                        </DropdownMenuItem>
-                                    )}
-                                </DropdownMenuContent>
-                            </DropdownMenu>
-                            <InputError message={errors.fiscal_year_id} />
-                        </div>
+                        
 
                         {/* Performance Objective */}
                         <div className="space-y-2">
@@ -216,6 +189,35 @@ export default function PerformanceKeyresultForm({
                                 </DropdownMenuContent>
                             </DropdownMenu>
                             <InputError message={errors.performance_objectives_id} />
+                        </div>
+
+                        {/* Financial Year */}
+                        <div className="space-y-2">
+                            <Label htmlFor="fiscal_year_id">Financial Year</Label>
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button variant="outline" className="w-full justify-between" disabled={processing || isLoading.financialYears || !data.five_year_plan_id}>
+                                        {isLoading.financialYears
+                                            ? 'Loading...'
+                                            : filteredFinancialYears.find(fy => fy.fiscal_year_id?.toString() === data.fiscal_year_id?.toString())?.fiscal_year || 'Select a financial year'}
+                                        <ChevronDown className="h-4 w-4" />
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent className="w-full">
+                                    {filteredFinancialYears.length > 0 ? (
+                                        filteredFinancialYears.map(fy => (
+                                            <DropdownMenuItem key={fy.fiscal_year_id} onSelect={() => setData('fiscal_year_id', fy.fiscal_year_id.toString())}>
+                                                {fy.fiscal_year}
+                                            </DropdownMenuItem>
+                                        ))
+                                    ) : (
+                                        <DropdownMenuItem disabled>
+                                            {isLoading.financialYears ? 'Loading...' : 'No financial years found'}
+                                        </DropdownMenuItem>
+                                    )}
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                            <InputError message={errors.fiscal_year_id} />
                         </div>
 
                         {/* Key Result */}

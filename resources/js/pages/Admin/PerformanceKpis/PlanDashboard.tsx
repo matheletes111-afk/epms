@@ -138,7 +138,7 @@ const Table: React.FC<TableProps> = ({
                                                             <MoreVertical className="w-4 h-4" />
                                                         </Button>
                                                         {openMenuRowIndex === rowIndex && (
-                                                            <div className="absolute right-0 z-20 mt-1 bg-white border rounded-md shadow-lg min-w-[160px]">
+                                                            <div className="absolute right-0 bottom-full z-30 bg-white border rounded-md shadow-lg min-w-[160px]">
                                                                 {rowMenuItems(row).map((item, i) => (
                                                                     <button
                                                                         key={i}
