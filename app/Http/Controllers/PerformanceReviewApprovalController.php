@@ -124,7 +124,13 @@ class PerformanceReviewApprovalController extends Controller
         ->where(function ($q) use ($departmentId) {
             $q->whereJsonContains('responsible_departments', (string) $departmentId)
               ->orWhereJsonContains('responsible_departments', (int) $departmentId)
-              ->orWhere('department_id', $departmentId);
+              ->orWhere('responsible_departments', 'like', '%"' . $departmentId . '"%')
+              ->orWhere('department_id', $departmentId)
+              ->orWhereHas('strategyKeyResult', fn($sq) => 
+                $sq->whereJsonContains('responsible_department', (string) $departmentId)
+                   ->orWhereJsonContains('responsible_department', (int) $departmentId)
+                   ->orWhere('responsible_department', 'like', '%"' . $departmentId . '"%')
+              );
         })
         ->where('five_year_plan_id', $planId)
         ->where(function($q) use ($financialYearId) {

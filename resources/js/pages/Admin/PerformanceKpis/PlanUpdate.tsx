@@ -140,7 +140,13 @@ export default function PlanDashboard({
             if (!selectedDepartmentId && !selectedDivisionId) return true;
 
             // Check department match if selected
-            const departmentMatch = !selectedDepartmentId || obj.department_id === selectedDepartmentId;
+            const departmentMatch = !selectedDepartmentId || 
+                obj.department_id === selectedDepartmentId ||
+                (obj.responsible_departments && (
+                    obj.responsible_departments.includes(selectedDepartmentId) ||
+                    obj.responsible_departments.includes(Number(selectedDepartmentId)) ||
+                    obj.responsible_departments.includes(String(selectedDepartmentId))
+                ));
 
             // Check division match if selected (only if department is selected)
             const divisionMatch = !selectedDivisionId || obj.division_id === selectedDivisionId;
@@ -275,19 +281,25 @@ export default function PlanDashboard({
         <div className="flex flex-wrap items-center gap-4">
             {/* Department Dropdown */}
             <div className="flex items-center gap-2">
-                <Label className="font-medium text-gray-800">Department: {userDepartment.department_name}</Label>
-                {/* <select
-                    className="border px-3 py-2 rounded-md w-[300px]"
-                    value={selectedDepartmentId}
-                    onChange={handleDepartmentChange}
-                >
-                    <option value="">Select a department</option>
-                    {departments.map((dept) => (
-                        <option key={dept.department_id} value={dept.department_id}>
-                            {dept.department_name}
-                        </option>
-                    ))}
-                </select> */}
+                {departments.length > 1 ? (
+                    <>
+                        <Label className="font-medium text-gray-800">Department:</Label>
+                        <select
+                            className="border px-3 py-2 rounded-md w-[300px]"
+                            value={selectedDepartmentId}
+                            onChange={handleDepartmentChange}
+                        >
+                            <option value="">Select a department</option>
+                            {departments.map((dept) => (
+                                <option key={dept.department_id} value={dept.department_id}>
+                                    {dept.department_name}
+                                </option>
+                            ))}
+                        </select>
+                    </>
+                ) : (
+                    <Label className="font-medium text-gray-800">Department: {userDepartment?.department_name || 'N/A'}</Label>
+                )}
             </div>
 
             {/* Division Dropdown */}

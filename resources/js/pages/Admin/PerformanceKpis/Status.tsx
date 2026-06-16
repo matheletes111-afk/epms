@@ -10,17 +10,20 @@ export default function PlanDashboard({
     departments = [],
     initialFinancialYears = [],
     initialKeyResults = [],
-    statusScale = []
+    statusScale = [],
+    userDepartment = null,
 }: {
     fiveYearPlans: Array<{ five_year_plan_id: string; five_year_plan_name: string }>;
     departments: Array<{ department_id: string; department_name: string }>;
     initialFinancialYears: Array<{ fiscal_year_id: string; fiscal_year: string; five_year_plan_id: string }>;
     initialKeyResults: Array<any>;
+    statusScale: Array<any>;
+    userDepartment?: { department_id: string; department_name: string } | null;
 }) {
     const [selectedPlanId, setSelectedPlanId] = useState('');
     const [filteredFinancialYears, setFilteredFinancialYears] = useState([]);
     const [selectedFinancialYearId, setSelectedFinancialYearId] = useState('');
-    const [selectedDepartmentId, setSelectedDepartmentId] = useState('');
+    const [selectedDepartmentId, setSelectedDepartmentId] = useState(userDepartment?.department_id || '');
     const [divisions, setFilteredDivisions] = useState([]);
     const [selectedDivisionId, setSelectedDivisionId] = useState('');
     const [objectivesData, setObjectivesData] = useState([]);
@@ -29,6 +32,12 @@ export default function PlanDashboard({
         divisions: false,
         objectives: false,
     });
+
+    React.useEffect(() => {
+        if (userDepartment?.department_id) {
+            fetchDivisions(userDepartment.department_id);
+        }
+    }, [userDepartment]);
 
     // Helper function to calculate APT score with exact interpolation formulas from screenshot
     const calculateAPTScore = (kpi, statusScale) => {
@@ -239,7 +248,13 @@ export default function PlanDashboard({
             if (!selectedDepartmentId && !selectedDivisionId) return true;
 
             // Check department match if selected
-            const departmentMatch = !selectedDepartmentId || obj.department_id === selectedDepartmentId;
+            const departmentMatch = !selectedDepartmentId || 
+                obj.department_id === selectedDepartmentId ||
+                (obj.responsible_departments && (
+                    obj.responsible_departments.includes(selectedDepartmentId) ||
+                    obj.responsible_departments.includes(Number(selectedDepartmentId)) ||
+                    obj.responsible_departments.includes(String(selectedDepartmentId))
+                ));
 
             // Check division match if selected (only if department is selected)
             const divisionMatch = !selectedDivisionId || obj.division_id === selectedDivisionId;
@@ -384,22 +399,28 @@ export default function PlanDashboard({
             {/* Department and Division */}
             <div className="flex flex-wrap items-center gap-4">
                 <div className="flex items-center gap-2">
-                    <Label className="font-medium">Department:</Label>
-                    <select
-                        className="border px-3 py-2 rounded-md w-[250px]"
-                        value={selectedDepartmentId}
-                        onChange={handleDepartmentChange}
-                    >
-                        <option value="">Select a department</option>
-                        {departments.map((dept) => (
-                            <option key={dept.department_id} value={dept.department_id}>
-                                {dept.department_name}
-                            </option>
-                        ))}
-                    </select>
+                    {departments.length > 1 ? (
+                        <>
+                            <Label className="font-medium">Department:</Label>
+                            <select
+                                className="border px-3 py-2 rounded-md w-[250px]"
+                                value={selectedDepartmentId}
+                                onChange={handleDepartmentChange}
+                            >
+                                <option value="">Select a department</option>
+                                {departments.map((dept) => (
+                                    <option key={dept.department_id} value={dept.department_id}>
+                                        {dept.department_name}
+                                    </option>
+                                ))}
+                            </select>
+                        </>
+                    ) : (
+                        <Label className="font-medium">Department: {userDepartment?.department_name || 'N/A'}</Label>
+                    )}
                 </div>
 
-                {selectedDepartmentId && (
+                {(selectedDepartmentId || departments.length === 1) && (
                     <div className="flex items-center gap-2">
                         <Label className="font-medium">Division:</Label>
                         <select

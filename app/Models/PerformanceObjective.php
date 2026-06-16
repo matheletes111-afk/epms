@@ -39,6 +39,19 @@ class PerformanceObjective extends Model
         'responsible_departments' => 'array',
     ];
 
+    protected $appends = ['responsible_department_names'];
+
+    public function getResponsibleDepartmentNamesAttribute()
+    {
+        if (!$this->responsible_departments || !is_array($this->responsible_departments)) {
+            return $this->department?->department_name ?: '-';
+        }
+
+        return MstDepartment::whereIn('department_id', $this->responsible_departments)
+            ->pluck('department_name')
+            ->implode(', ');
+    }
+
     // Relationships
     public function strategyKeyResult()
     {

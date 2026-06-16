@@ -186,20 +186,38 @@ class PerformanceDashboardController extends Controller
                 'objective' => $query->where(fn($q) => 
                     $q->whereJsonContains('responsible_departments', (string) $departmentId)
                       ->orWhereJsonContains('responsible_departments', (int) $departmentId)
+                      ->orWhere('responsible_departments', 'like', '%"' . $departmentId . '"%')
                       ->orWhere('department_id', $departmentId)
+                      ->orWhereHas('strategyKeyResult', fn($sq) => 
+                        $sq->whereJsonContains('responsible_department', (string) $departmentId)
+                           ->orWhereJsonContains('responsible_department', (int) $departmentId)
+                           ->orWhere('responsible_department', 'like', '%"' . $departmentId . '"%')
+                      )
                 ),
                 'keyresult' => $query->whereHas('performanceObjective', fn($q) =>
                     $q->where(fn($sq) => 
                         $sq->whereJsonContains('responsible_departments', (string) $departmentId)
                            ->orWhereJsonContains('responsible_departments', (int) $departmentId)
+                           ->orWhere('responsible_departments', 'like', '%"' . $departmentId . '"%')
                            ->orWhere('department_id', $departmentId)
+                           ->orWhereHas('strategyKeyResult', fn($ssq) => 
+                                $ssq->whereJsonContains('responsible_department', (string) $departmentId)
+                                   ->orWhereJsonContains('responsible_department', (int) $departmentId)
+                                   ->orWhere('responsible_department', 'like', '%"' . $departmentId . '"%')
+                           )
                     )
                 ),
                 'kpi' => $query->whereHas('performanceKeyResult.performanceObjective', fn($q) =>
                     $q->where(fn($sq) => 
                         $sq->whereJsonContains('responsible_departments', (string) $departmentId)
                            ->orWhereJsonContains('responsible_departments', (int) $departmentId)
+                           ->orWhere('responsible_departments', 'like', '%"' . $departmentId . '"%')
                            ->orWhere('department_id', $departmentId)
+                           ->orWhereHas('strategyKeyResult', fn($ssq) => 
+                                $ssq->whereJsonContains('responsible_department', (string) $departmentId)
+                                   ->orWhereJsonContains('responsible_department', (int) $departmentId)
+                                   ->orWhere('responsible_department', 'like', '%"' . $departmentId . '"%')
+                           )
                     )
                 ),
             };
@@ -348,7 +366,13 @@ class PerformanceDashboardController extends Controller
             $query->where(function($q) use ($departmentId) {
                 $q->whereJsonContains('responsible_departments', (string) $departmentId)
                   ->orWhereJsonContains('responsible_departments', (int) $departmentId)
-                  ->orWhere('department_id', $departmentId);
+                  ->orWhere('responsible_departments', 'like', '%"' . $departmentId . '"%')
+                  ->orWhere('department_id', $departmentId)
+                  ->orWhereHas('strategyKeyResult', fn($sq) => 
+                    $sq->whereJsonContains('responsible_department', (string) $departmentId)
+                       ->orWhereJsonContains('responsible_department', (int) $departmentId)
+                       ->orWhere('responsible_department', 'like', '%"' . $departmentId . '"%')
+                  );
             });
         }
         if ($request->has('division_id')) {
@@ -441,7 +465,13 @@ class PerformanceDashboardController extends Controller
                 $query->where(function($q) use ($departmentId) {
                     $q->whereJsonContains('responsible_departments', (string) $departmentId)
                       ->orWhereJsonContains('responsible_departments', (int) $departmentId)
-                      ->orWhere('department_id', $departmentId);
+                      ->orWhere('responsible_departments', 'like', '%"' . $departmentId . '"%')
+                      ->orWhere('department_id', $departmentId)
+                      ->orWhereHas('strategyKeyResult', fn($sq) => 
+                        $sq->whereJsonContains('responsible_department', (string) $departmentId)
+                           ->orWhereJsonContains('responsible_department', (int) $departmentId)
+                           ->orWhere('responsible_department', 'like', '%"' . $departmentId . '"%')
+                      );
                 });
             }
 
