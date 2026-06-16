@@ -38,17 +38,30 @@ class PerformanceDashboardController extends Controller
 
     protected function getFilterOptions(Request $request)
     {
+        $user = auth()->user();
+        $isPPD = $user->department_id == 1; // Policy and Planning Division
+
         $fiveYearPlans = FiveYearPlan::select('five_year_plan_id as id', 'five_year_plan_name as name')
             ->orderBy('start_date', 'desc')
             ->get();
 
-        $departments = MstDepartment::select('department_id as id', 'department_name as name')
-            ->orderBy('department_name')
-            ->get();
+        $departmentsQuery = MstDepartment::select('department_id as id', 'department_name as name')
+            ->orderBy('department_name');
+
+        if (!$isPPD) {
+            $departmentsQuery->where('department_id', $user->department_id);
+        }
+
+        $departments = $departmentsQuery->get();
 
         $selectedPlanId = $request->input('planId');
         $selectedDepartmentId = $request->input('departmentId');
-        \Log::info('Selected Plan ID: ' . $selectedPlanId);
+
+        // Force departmentId if not PPD
+        if (!$isPPD) {
+            $selectedDepartmentId = $user->department_id;
+        }
+
         return [
             'fiveYearPlans' => $fiveYearPlans,
             'financialYears' => $selectedPlanId
@@ -123,6 +136,10 @@ class PerformanceDashboardController extends Controller
 
     protected function applyCommonFilters($query, Request $request, string $type)
     {
+        $user = auth()->user();
+        $isPPD = $user->department_id == 1;
+        $departmentId = $isPPD ? $request->departmentId : $user->department_id;
+
         if ($request->planId) {
             switch ($type) {
                 case 'objective':
@@ -164,25 +181,25 @@ class PerformanceDashboardController extends Controller
             };
         }
 
-        if ($request->departmentId) {
+        if ($departmentId) {
             match ($type) {
                 'objective' => $query->where(fn($q) => 
-                    $q->whereJsonContains('responsible_departments', (string) $request->departmentId)
-                      ->orWhereJsonContains('responsible_departments', (int) $request->departmentId)
-                      ->orWhere('department_id', $request->departmentId)
+                    $q->whereJsonContains('responsible_departments', (string) $departmentId)
+                      ->orWhereJsonContains('responsible_departments', (int) $departmentId)
+                      ->orWhere('department_id', $departmentId)
                 ),
                 'keyresult' => $query->whereHas('performanceObjective', fn($q) =>
                     $q->where(fn($sq) => 
-                        $sq->whereJsonContains('responsible_departments', (string) $request->departmentId)
-                           ->orWhereJsonContains('responsible_departments', (int) $request->departmentId)
-                           ->orWhere('department_id', $request->departmentId)
+                        $sq->whereJsonContains('responsible_departments', (string) $departmentId)
+                           ->orWhereJsonContains('responsible_departments', (int) $departmentId)
+                           ->orWhere('department_id', $departmentId)
                     )
                 ),
                 'kpi' => $query->whereHas('performanceKeyResult.performanceObjective', fn($q) =>
                     $q->where(fn($sq) => 
-                        $sq->whereJsonContains('responsible_departments', (string) $request->departmentId)
-                           ->orWhereJsonContains('responsible_departments', (int) $request->departmentId)
-                           ->orWhere('department_id', $request->departmentId)
+                        $sq->whereJsonContains('responsible_departments', (string) $departmentId)
+                           ->orWhereJsonContains('responsible_departments', (int) $departmentId)
+                           ->orWhere('department_id', $departmentId)
                     )
                 ),
             };
@@ -323,11 +340,15 @@ class PerformanceDashboardController extends Controller
         }
 
         // Optional filters
-        if ($request->has('department_id')) {
-            $query->where(function($q) use ($request) {
-                $q->whereJsonContains('responsible_departments', (string) $request->department_id)
-                  ->orWhereJsonContains('responsible_departments', (int) $request->department_id)
-                  ->orWhere('department_id', $request->department_id);
+        $user = auth()->user();
+        $isPPD = $user->department_id == 1;
+        $departmentId = $isPPD ? $request->input('department_id') : $user->department_id;
+
+        if ($departmentId) {
+            $query->where(function($q) use ($departmentId) {
+                $q->whereJsonContains('responsible_departments', (string) $departmentId)
+                  ->orWhereJsonContains('responsible_departments', (int) $departmentId)
+                  ->orWhere('department_id', $departmentId);
             });
         }
         if ($request->has('division_id')) {
@@ -406,17 +427,21 @@ class PerformanceDashboardController extends Controller
     public function getFilteredObjectives(Request $request)
     {
         try {
+            $user = auth()->user();
+            $isPPD = $user->department_id == 1;
+            $departmentId = $isPPD ? $request->departmentId : $user->department_id;
+
             $query = PerformanceObjective::query();
 
             if ($request->has('planId') && $request->planId) {
                 $query->where('five_year_plan_id', $request->planId);
             }
 
-            if ($request->has('departmentId') && $request->departmentId) {
-                $query->where(function($q) use ($request) {
-                    $q->whereJsonContains('responsible_departments', (string) $request->departmentId)
-                      ->orWhereJsonContains('responsible_departments', (int) $request->departmentId)
-                      ->orWhere('department_id', $request->departmentId);
+            if ($departmentId) {
+                $query->where(function($q) use ($departmentId) {
+                    $q->whereJsonContains('responsible_departments', (string) $departmentId)
+                      ->orWhereJsonContains('responsible_departments', (int) $departmentId)
+                      ->orWhere('department_id', $departmentId);
                 });
             }
 
