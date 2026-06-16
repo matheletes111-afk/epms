@@ -1,6 +1,6 @@
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, useForm } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -408,16 +408,15 @@ export default function KpiCreate({
                                     </Button>
                                 </div>
                                 <div className="w-1/2">
-                                    <Link href={route('strategy-update.index')}>
-                                        <Button
-                                            type="button"
-                                            variant="outline"
-                                            className="rounded-full text-xs py-1.5 h-8 w-full"
-                                            disabled={processing}
-                                        >
-                                            Cancel
-                                        </Button>
-                                    </Link>
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        className="rounded-full text-xs py-1.5 h-8 w-full"
+                                        disabled={processing}
+                                        onClick={() => window.history.back()}
+                                    >
+                                        Cancel
+                                    </Button>
                                 </div>
                             </div>
                         </div>
