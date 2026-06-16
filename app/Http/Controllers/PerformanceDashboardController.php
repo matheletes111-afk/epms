@@ -20,17 +20,39 @@ class PerformanceDashboardController extends Controller
 
     public function index(Request $request)
     {
-        $filterOptions = $this->getFilterOptions($request);
+        $user = auth()->user();
+        $isPPD = $user->department_id == 1;
 
-        // Only fetch data if at least one filter is selected
+        // Determine initial filters if none are provided in the request
+        if (!$request->anyFilled(['planId', 'fiscalYearId', 'departmentId', 'divisionId'])) {
+            $latestPlan = FiveYearPlan::latest('start_date')->first();
+            if ($latestPlan) {
+                $request->merge(['planId' => $latestPlan->five_year_plan_id]);
+
+                $latestFiscalYear = MstFinancialYear::where('five_year_plan_id', $latestPlan->five_year_plan_id)
+                                                      ->latest('start_date')
+                                                      ->first();
+                if ($latestFiscalYear) {
+                    $request->merge(['fiscalYearId' => $latestFiscalYear->fiscal_year_id]);
+                }
+            }
+
+            if (!$isPPD) {
+                $request->merge(['departmentId' => $user->department_id]);
+            }
+        }
+
+        $tab = $request->input('tab', 'objectives');
+        $filterOptions = $this->getFilterOptions($request);
         $data = [];
+        // After merging defaults, we should always have filters on initial load.
         if ($request->anyFilled(['planId', 'fiscalYearId', 'departmentId', 'divisionId'])) {
-            $data = $this->getTabData($request->input('tab', 'objectives'), $request);
+            $data = $this->getTabData($tab, $request);
         }
 
         return Inertia::render('Admin/PerformanceKpis/PlanDashboard', array_merge($filterOptions, [
-            'tab' => $request->input('tab', 'objectives'),
-            'data' => $data,
+            'tab' => $tab,
+            Str::plural($tab) => $data,
             'filters' => $request->only(['planId', 'fiscalYearId', 'departmentId', 'divisionId']),
             'hasFilters' => $request->anyFilled(['planId', 'fiscalYearId', 'departmentId', 'divisionId'])
         ]));
