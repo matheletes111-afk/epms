@@ -10,15 +10,17 @@ export default function PlanReviewApproval({
     fiveYearPlans = [],
     departments = [],
     initialFinancialYears = [],
+    userDepartment = null,
 }: {
     fiveYearPlans: Array<{ five_year_plan_id: string; five_year_plan_name: string }>;
     departments: Array<{ department_id: string; department_name: string }>;
     initialFinancialYears: Array<{ fiscal_year_id: string; fiscal_year: string; five_year_plan_id: string }>;
+    userDepartment?: { department_id: string; department_name: string } | null;
 }) {
     const [selectedPlanId, setSelectedPlanId] = useState('');
     const [filteredFinancialYears, setFilteredFinancialYears] = useState([]);
     const [selectedFinancialYearId, setSelectedFinancialYearId] = useState('');
-    const [selectedDepartmentId, setSelectedDepartmentId] = useState('');
+    const [selectedDepartmentId, setSelectedDepartmentId] = useState(userDepartment?.department_id || '');
     const [divisions, setFilteredDivisions] = useState([]);
     const [selectedDivisionId, setSelectedDivisionId] = useState('');
     const [performanceReviewType, setPerformanceReviewType] = useState('');
@@ -28,6 +30,12 @@ export default function PlanReviewApproval({
         divisions: false,
         objectives: false,
     });
+
+    React.useEffect(() => {
+        if (userDepartment?.department_id) {
+            fetchDivisions(userDepartment.department_id);
+        }
+    }, [userDepartment]);
     // console.log(1111);
     // console.log(departments);
 
@@ -72,10 +80,13 @@ export default function PlanReviewApproval({
     const fetchObjectives = async (planId: string, financialYearId: string) => {
         setIsLoading((prev) => ({ ...prev, objectives: true }));
         try {
-            const response = await axios.get(route('performance.objectives.by-plan-year', {
+            const params = {
                 planId,
-                financial_year: financialYearId
-            }));
+                financial_year: financialYearId,
+                department_id: selectedDepartmentId || undefined,
+                division_id: selectedDivisionId || undefined
+            };
+            const response = await axios.get(route('performance.objectives.by-plan-year', params));
             // console.log(response.data);
 
             setObjectivesData(response.data.data || []);
@@ -118,15 +129,22 @@ export default function PlanReviewApproval({
     };
 
     const filteredObjectives = objectivesData.filter(obj => {
-        // Filter by department if selected
-        if (selectedDepartmentId && obj.department_id !== selectedDepartmentId) {
-            return false;
-        }
-        // Filter by division if selected
-        if (selectedDivisionId && obj.division_id !== selectedDivisionId) {
-            return false;
-        }
-        return true;
+        // If no department selected, show all objectives for the plan/year
+        if (!selectedDepartmentId && !selectedDivisionId) return true;
+
+        // Check department match if selected
+        const departmentMatch = !selectedDepartmentId || 
+            obj.department_id === selectedDepartmentId ||
+            (obj.responsible_departments && (
+                obj.responsible_departments.includes(selectedDepartmentId) ||
+                obj.responsible_departments.includes(Number(selectedDepartmentId)) ||
+                obj.responsible_departments.includes(String(selectedDepartmentId))
+            ));
+
+        // Check division match if selected (only if department is selected)
+        const divisionMatch = !selectedDivisionId || obj.division_id === selectedDivisionId;
+
+        return departmentMatch && divisionMatch;
     });
 
     // Helper component for rendering KPI cells
@@ -268,19 +286,25 @@ export default function PlanReviewApproval({
         <div className="flex flex-wrap items-center gap-4">
             {/* Department Dropdown */}
             <div className="flex items-center gap-2">
-                <Label className="font-medium text-gray-800">Department:</Label>
-                <select
-                    className="border px-3 py-2 rounded-md w-[300px]"
-                    value={selectedDepartmentId}
-                    onChange={handleDepartmentChange}
-                >
-                    <option value="">Select a department</option>
-                    {departments.map((dept) => (
-                        <option key={dept.department_id} value={dept.department_id}>
-                            {dept.department_name}
-                        </option>
-                    ))}
-                </select>
+                {departments.length > 1 ? (
+                    <>
+                        <Label className="font-medium text-gray-800">Department:</Label>
+                        <select
+                            className="border px-3 py-2 rounded-md w-[300px]"
+                            value={selectedDepartmentId}
+                            onChange={handleDepartmentChange}
+                        >
+                            <option value="">Select a department</option>
+                            {departments.map((dept) => (
+                                <option key={dept.department_id} value={dept.department_id}>
+                                    {dept.department_name}
+                                </option>
+                            ))}
+                        </select>
+                    </>
+                ) : (
+                    <Label className="font-medium text-gray-800">Department: {userDepartment?.department_name || 'N/A'}</Label>
+                )}
             </div>
 
             {/* Division Dropdown */}

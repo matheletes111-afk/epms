@@ -21,6 +21,9 @@ class PerformanceReviewApprovalController extends Controller
 
     public function index(Request $request)
     {
+        $user = auth()->user();
+        $isPPD = $user->department_id == 1;
+
         // Get all five year plans
         $fiveYearPlans = FiveYearPlan::all();
 
@@ -37,8 +40,21 @@ class PerformanceReviewApprovalController extends Controller
                 'performanceObjective.financialYear',
                 'financialYear'
             ])
-                ->whereHas('performanceObjective', function ($q) use ($fiveYearPlans) {
+                ->whereHas('performanceObjective', function ($q) use ($fiveYearPlans, $isPPD, $user) {
                     $q->where('five_year_plan_id', $fiveYearPlans[0]->five_year_plan_id);
+                    if (!$isPPD) {
+                        $q->where(function($sq) use ($user) {
+                            $sq->whereJsonContains('responsible_departments', (string) $user->department_id)
+                              ->orWhereJsonContains('responsible_departments', (int) $user->department_id)
+                              ->orWhere('responsible_departments', 'like', '%"' . $user->department_id . '"%')
+                              ->orWhere('department_id', $user->department_id)
+                              ->orWhereHas('strategyKeyResult', fn($ssq) => 
+                                $ssq->whereJsonContains('responsible_department', (string) $user->department_id)
+                                   ->orWhereJsonContains('responsible_department', (int) $user->department_id)
+                                   ->orWhere('responsible_department', 'like', '%"' . $user->department_id . '"%')
+                              );
+                        });
+                    }
                 })
                 ->get()
             : collect();
@@ -52,9 +68,14 @@ class PerformanceReviewApprovalController extends Controller
             : collect();
 
         // Get departments and divisions
-        $departments = MstDepartment::with('divisions')->get();
+        $departmentsQuery = MstDepartment::query();
+        if (!$isPPD) {
+            $departmentsQuery->where('department_id', $user->department_id);
+        }
+        $departments = $departmentsQuery->with('divisions')->get();
+
         $divisions = $departments->isNotEmpty()
-            ? MstDivision::where('department_id', $departments[0]->department_id)->get()
+            ? MstDivision::with('department')->where('department_id', $departments[0]->department_id)->get()
             : collect();
 
         return Inertia::render('Admin/PerformanceKpis/PlanReviewApproval', [
@@ -64,6 +85,10 @@ class PerformanceReviewApprovalController extends Controller
             'initialKPIs' => $initialKPIs,
             'departments' => $departments,
             'divisions' => $divisions,
+            'userDepartment' => $user->department ? [
+                'department_id' => $user->department->department_id,
+                'department_name' => $user->department->department_name
+            ] : null,
         ]);
     }
 

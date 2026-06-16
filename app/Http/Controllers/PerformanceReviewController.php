@@ -20,9 +20,12 @@ class PerformanceReviewController extends Controller
 
     public function index(Request $request)
     {
+        $user = auth()->user();
+        $isPPD = $user->department_id == 1;
+
         // Eager load all relationships with proper nesting
         $fiveYearPlans = FiveYearPlan::all();
-        $userDepartment = auth()->user()->department;
+        $userDepartment = $user->department;
         // dd($userDepartment->department_id);
 
         $initialFinancialYears = $fiveYearPlans->isNotEmpty()
@@ -48,15 +51,33 @@ class PerformanceReviewController extends Controller
                     ]);
                 }
             ])
-                ->whereHas('performanceObjective', function ($q) use ($fiveYearPlans) {
+                ->whereHas('performanceObjective', function ($q) use ($fiveYearPlans, $isPPD, $user) {
                     $q->where('five_year_plan_id', $fiveYearPlans[0]->five_year_plan_id);
+                    if (!$isPPD) {
+                        $q->where(function($sq) use ($user) {
+                            $sq->whereJsonContains('responsible_departments', (string) $user->department_id)
+                              ->orWhereJsonContains('responsible_departments', (int) $user->department_id)
+                              ->orWhere('responsible_departments', 'like', '%"' . $user->department_id . '"%')
+                              ->orWhere('department_id', $user->department_id)
+                              ->orWhereHas('strategyKeyResult', fn($ssq) => 
+                                $ssq->whereJsonContains('responsible_department', (string) $user->department_id)
+                                   ->orWhereJsonContains('responsible_department', (int) $user->department_id)
+                                   ->orWhere('responsible_department', 'like', '%"' . $user->department_id . '"%')
+                              );
+                        });
+                    }
                 })
                 ->get()
             : collect();
         // dd($initialKeyResults);
 
         // Get departments and divisions
-        $departments = MstDepartment::all();
+        $departmentsQuery = MstDepartment::query();
+        if (!$isPPD) {
+            $departmentsQuery->where('department_id', $user->department_id);
+        }
+        $departments = $departmentsQuery->get();
+
         $divisions = $departments->isNotEmpty()
             ? MstDivision::where('department_id', $departments[0]->department_id)->get()
             : collect();

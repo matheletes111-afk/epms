@@ -31,6 +31,18 @@ class PerformanceKpiController extends Controller
         ]);
     }
 
+    public function getDivisionsByDepartment($departmentId)
+    {
+        $divisions = MstDivision::with('department')
+            ->where('department_id', $departmentId)
+            ->get();
+
+        return response()->json([
+            'data' => $divisions,
+            'status' => 'success'
+        ]);
+    }
+
     public function getKeyResultsByobjectivePerformance($objectiveId)
     {
         $PerformanceObjectiveData = PerformanceObjective::select('performance_objective_id')->where('strategy_key_results_id', $objectiveId)->pluck('performance_objective_id');
