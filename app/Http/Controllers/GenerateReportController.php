@@ -127,6 +127,9 @@ class GenerateReportController extends Controller
     }
     public function PerformanceReportDetailsWithPIe(Request $request)
     {
+        $user = auth()->user();
+        $isPPD = $user->department_id == 1;
+
         // Get all five year plans
         $fiveYearPlans = FiveYearPlan::all();
 
@@ -157,8 +160,18 @@ class GenerateReportController extends Controller
             )->get()
             : collect();
 
-        // Get departments and divisions
-        $departments = MstDepartment::all();
+        // Get departments based on user role
+        $departmentsQuery = MstDepartment::query();
+        if (!$isPPD) {
+            $departmentsQuery->where('department_id', $user->department_id);
+        }
+        $departments = $departmentsQuery->get();
+
+        $selectedDepartment = null;
+        if (!$isPPD) {
+            $selectedDepartment = $user->department_id;
+        }
+
         $divisions = $departments->isNotEmpty()
             ? MstDivision::where('department_id', $departments[0]->department_id)->get()
             : collect();
@@ -170,6 +183,7 @@ class GenerateReportController extends Controller
             'initialKPIs' => $initialKPIs,
             'departments' => $departments,
             'divisions' => $divisions,
+            'selectedDepartment' => $selectedDepartment,
         ]);
     }
 

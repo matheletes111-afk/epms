@@ -28,15 +28,17 @@ export default function PlanDashboard({
     fiveYearPlans = [],
     departments = [],
     initialFinancialYears = [],
+    selectedDepartment = null
 }: {
     fiveYearPlans: Array<{ five_year_plan_id: string; five_year_plan_name: string }>;
     departments: Array<{ department_id: string; department_name: string }>;
     initialFinancialYears: Array<{ fiscal_year_id: string; fiscal_year: string; five_year_plan_id: string }>;
+    selectedDepartment?: string | null;
 }) {
     const [selectedPlanId, setSelectedPlanId] = useState('');
     const [filteredFinancialYears, setFilteredFinancialYears] = useState([]);
     const [selectedFinancialYearId, setSelectedFinancialYearId] = useState('');
-    const [selectedDepartmentId, setSelectedDepartmentId] = useState('');
+    const [selectedDepartmentId, setSelectedDepartmentId] = useState(selectedDepartment || '');
     const [divisions, setFilteredDivisions] = useState([]);
     const [selectedDivisionId, setSelectedDivisionId] = useState('');
     const [objectivesData, setObjectivesData] = useState([]);
