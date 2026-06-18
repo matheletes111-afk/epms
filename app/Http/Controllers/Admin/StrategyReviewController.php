@@ -133,7 +133,7 @@ class StrategyReviewController extends Controller
         $strategyUpdate->save();
 
         // Redirect with success message
-        return redirect()->route('strategy-update.index')
+        return redirect()->route('create-strategy-plan', ['tab' => 'kpi'])
             ->with('success', 'Strategy review and update completed successfully.');
     }
 }

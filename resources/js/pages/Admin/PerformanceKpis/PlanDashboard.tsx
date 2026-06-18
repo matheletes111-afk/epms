@@ -645,7 +645,7 @@ export default function PlanDashboard() {
                     <>
                         {/* Tabs */}
                         <div className="flex border-b">
-                            {['objectives', 'keyresults', 'kpis'].map((tab) => (
+                            {['objectives', 'keyresults', 'KPIs'].map((tab) => (
                                 <button
                                     key={tab}
                                     onClick={() => handleTabChange(tab)}

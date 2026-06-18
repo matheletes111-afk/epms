@@ -238,7 +238,7 @@ export default function StrategyUpdate({ fiveYearPlans, departments = [] }: Stra
                                     <TableHead className="font-medium text-gray-700">Objective</TableHead>
                                     <TableHead className="font-medium text-gray-700">Key Results</TableHead>
                                     <TableHead className="font-medium text-gray-700">KPI</TableHead>
-                                    <TableHead className="font-medium text-gray-700">Responsible Department</TableHead>
+                                    <TableHead className="font-medium text-gray-700 w-[200px] min-w-[200px] max-w-[200px] whitespace-normal">Responsible Department</TableHead>
                                     <TableHead className="font-medium text-gray-700">Performance Standard</TableHead>
                                 </TableRow>
                             </TableHeader>
@@ -281,8 +281,8 @@ export default function StrategyUpdate({ fiveYearPlans, departments = [] }: Stra
                                                                     {truncateText(kpi.kpi, 3)}
                                                                 </div>
                                                             </TableCell>
-                                                            <TableCell className="py-3">
-                                                                <div className="text-gray-700">
+                                                            <TableCell className="py-3 w-[200px] min-w-[200px] max-w-[200px]">
+                                                                <div className="text-gray-700 whitespace-normal break-words">
                                                                     {deptIds
                                                                         .map(id => departments.find(d => d.department_id === id)?.department_name || `Unknown(${id})`)
                                                                         .join(', ') || 'N/A'}

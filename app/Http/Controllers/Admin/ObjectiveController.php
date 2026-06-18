@@ -42,7 +42,7 @@ class ObjectiveController extends Controller
 
         Objectives::create($validated);
 
-        return redirect()->route('create-strategy-plan')
+        return redirect()->route('create-strategy-plan', ['tab' => 'objective'])
             ->with('success', 'Objective added successfully!');
     }
 
@@ -86,14 +86,14 @@ class ObjectiveController extends Controller
 
         $objective->update($validated);
 
-        return redirect()->route('strategy-update.index')
+        return redirect()->route('create-strategy-plan', ['tab' => 'objective'])
             ->with('success', 'Objective updated successfully!');
     }
 
     public function destroy(Objectives $objective)
     {
         if ($objective->keyResults()->exists()) {
-            return redirect()->route('strategy-update.index')
+            return redirect()->route('create-strategy-plan', ['tab' => 'objective'])
                 ->with('error', 'Cannot delete objective with existing key results.');
         }
 
@@ -114,10 +114,10 @@ class ObjectiveController extends Controller
             // Now delete the objective
             $objective->delete();
 
-            return redirect()->route('strategy-update.index')
+            return redirect()->route('create-strategy-plan', ['tab' => 'objective'])
                 ->with('success', 'Objective deleted successfully.');
         } catch (\Throwable $th) {
-            return redirect()->route('strategy-update.index')
+            return redirect()->route('create-strategy-plan', ['tab' => 'objective'])
                 ->with('error', 'Something went wrong. Objective could not be deleted.');
         }
     }

@@ -53,7 +53,7 @@ export default function StrategyReviewCreate({ fiveyearPlans, objectives, keyres
             <Head title={kpi ? "Edit KPIs" : "Create KPIs"} />
             <div className="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
                 <div className="flex justify-end">
-                    <Link href={route('kpis.index')} className='text-indigo-500 underline'>Back to Kpis</Link>
+                    <Link href={route('create-strategy-plan', { tab: 'kpi' })} className='text-indigo-500 underline'>Cancel</Link>
                 </div>
                 <div className="border-sidebar-border/70 dark:border-sidebar-border relative min-h-[100vh] flex-2 overflow-hidden rounded-xl border md:min-h-min">
                     <form className="flex flex-col gap-6 p-4" onSubmit={handleSubmit}>
@@ -379,10 +379,18 @@ export default function StrategyReviewCreate({ fiveyearPlans, objectives, keyres
                             </>
                         )}
 
-                        {/* Submit Button */}
-                        <Button type="submit" className="mt-2 w-full" disabled={processing}>
-                            {processing ? 'Creating...' : 'Update Review'}
-                        </Button>
+                        {/* Submit & Cancel Buttons */}
+                        <div className="flex gap-4 mt-2">
+                            <Button type="submit" className="w-1/2" disabled={processing}>
+                                {processing ? 'Creating...' : 'Update Review'}
+                            </Button>
+                            <Link
+                                href={route('create-strategy-plan', { tab: 'kpi' })}
+                                className="inline-flex items-center justify-center rounded-md text-sm font-medium border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 w-1/2 transition-colors duration-200"
+                            >
+                                Cancel
+                            </Link>
+                        </div>
                     </form>
                 </div>
             </div>

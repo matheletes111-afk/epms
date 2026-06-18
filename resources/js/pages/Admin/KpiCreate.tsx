@@ -1,6 +1,6 @@
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
-import { Head, useForm } from '@inertiajs/react';
+import { Head, useForm, Link } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -182,16 +182,19 @@ export default function KpiCreate({
                                         <Button
                                             variant="outline"
                                             disabled={processing || isLoadingObjectives || !data.five_year_plan}
+                                            className="flex items-center justify-between w-full"
                                         >
-                                            {isLoadingObjectives ? 'Loading...' : (
-                                                filteredObjectives.find(obj =>
-                                                    obj.id?.toString() === data.objective_id?.toString()
-                                                )?.objective || 'Select an objective'
-                                            )}
-                                            <ChevronDown className="h-4 w-4" />
+                                            <span className="truncate max-w-[320px] text-left">
+                                                {isLoadingObjectives ? 'Loading...' : (
+                                                    filteredObjectives.find(obj =>
+                                                        obj.id?.toString() === data.objective_id?.toString()
+                                                    )?.objective || 'Select an objective'
+                                                )}
+                                            </span>
+                                            <ChevronDown className="h-4 w-4 ml-2 flex-shrink-0" />
                                         </Button>
                                     </DropdownMenuTrigger>
-                                    <DropdownMenuContent>
+                                    <DropdownMenuContent className="max-h-60 overflow-y-auto max-w-[400px] w-full">
                                         {filteredObjectives.length > 0 ? (
                                             filteredObjectives.map(obj => (
                                                 <DropdownMenuItem
@@ -200,8 +203,12 @@ export default function KpiCreate({
                                                         setData('objective_id', obj.id.toString());
                                                         setData('keyresult_id', '');
                                                     }}
+                                                    className="cursor-pointer w-full"
+                                                    title={obj.objective}
                                                 >
-                                                    {obj.objective}
+                                                    <span className="text-left truncate w-full block">
+                                                        {obj.objective}
+                                                    </span>
                                                 </DropdownMenuItem>
                                             ))
                                         ) : (
@@ -213,7 +220,7 @@ export default function KpiCreate({
                                 </DropdownMenu>
                                 <InputError message={errors.objective_id} />
                             </div>
-
+ 
                             {/* Key Result Dropdown */}
                             <div className="grid gap-2">
                                 <Label htmlFor="keyresult_id">Key Result</Label>
@@ -222,21 +229,28 @@ export default function KpiCreate({
                                         <Button
                                             variant="outline"
                                             disabled={processing || isLoadingKeyResults || !data.objective_id}
+                                            className="flex items-center justify-between w-full"
                                         >
-                                            {isLoadingKeyResults ? 'Loading...' : (
-                                                filteredKeyResults.find(kr => kr.id.toString() === data.keyresult_id?.toString())?.name || 'Select a key result'
-                                            )}
-                                            <ChevronDown className="h-4 w-4" />
+                                            <span className="truncate max-w-[320px] text-left">
+                                                {isLoadingKeyResults ? 'Loading...' : (
+                                                    filteredKeyResults.find(kr => kr.id.toString() === data.keyresult_id?.toString())?.name || 'Select a key result'
+                                                )}
+                                            </span>
+                                            <ChevronDown className="h-4 w-4 ml-2 flex-shrink-0" />
                                         </Button>
                                     </DropdownMenuTrigger>
-                                    <DropdownMenuContent>
+                                    <DropdownMenuContent className="max-h-60 overflow-y-auto max-w-[400px] w-full">
                                         {filteredKeyResults.length > 0 ? (
                                             filteredKeyResults.map(kr => (
                                                 <DropdownMenuItem
                                                     key={kr.id}
                                                     onSelect={() => setData('keyresult_id', kr.id.toString())}
+                                                    className="cursor-pointer w-full"
+                                                    title={kr.name}
                                                 >
-                                                    {kr.name}
+                                                    <span className="text-left truncate w-full block">
+                                                        {kr.name}
+                                                    </span>
                                                 </DropdownMenuItem>
                                             ))
                                         ) : (
@@ -408,15 +422,12 @@ export default function KpiCreate({
                                     </Button>
                                 </div>
                                 <div className="w-1/2">
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        className="rounded-full text-xs py-1.5 h-8 w-full"
-                                        disabled={processing}
-                                        onClick={() => window.history.back()}
+                                    <Link
+                                        href={route('create-strategy-plan', { tab: 'kpi' })}
+                                        className="inline-flex items-center justify-center rounded-full text-xs font-medium border border-input bg-background hover:bg-accent hover:text-accent-foreground h-8 w-full transition-colors duration-200"
                                     >
                                         Cancel
-                                    </Button>
+                                    </Link>
                                 </div>
                             </div>
                         </div>

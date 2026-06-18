@@ -1,5 +1,5 @@
 import AppLayout from '@/layouts/app-layout';
-import { Head, useForm } from '@inertiajs/react';
+import { Head, useForm, Link } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -127,15 +127,12 @@ export default function ObjectiveForm({
                                     </Button>
                                 </div>
                                 <div className="w-1/2">
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        className="rounded-full text-xs py-1.5 h-8 w-full"
-                                        disabled={processing}
-                                        onClick={() => window.history.back()}
+                                    <Link
+                                        href={route('create-strategy-plan', { tab: 'objective' })}
+                                        className="inline-flex items-center justify-center rounded-full text-xs font-medium border border-input bg-background hover:bg-accent hover:text-accent-foreground h-8 w-full transition-colors duration-200"
                                     >
                                         Cancel
-                                    </Button>
+                                    </Link>
                                 </div>
                             </div>
                         </div>

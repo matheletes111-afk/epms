@@ -113,7 +113,7 @@ class KeyResultController extends Controller
             ]);
         }
 
-        return redirect()->route('create-strategy-plan')->with('success', 'Key result added successfully!');
+        return redirect()->route('create-strategy-plan', ['tab' => 'keyResult'])->with('success', 'Key result added successfully!');
     }
 
 
@@ -203,7 +203,7 @@ class KeyResultController extends Controller
             ]);
         }
 
-        return redirect()->route('create-strategy-plan')->with('success', 'Key result updated successfully!');
+        return redirect()->route('create-strategy-plan', ['tab' => 'keyResult'])->with('success', 'Key result updated successfully!');
     }
 
 
@@ -211,7 +211,7 @@ class KeyResultController extends Controller
     {
         $keyresult->delete();
 
-        return redirect()->route('create-strategy-plan')
+        return redirect()->route('create-strategy-plan', ['tab' => 'keyResult'])
             ->with('success', 'Key result deleted successfully.');
     }
 

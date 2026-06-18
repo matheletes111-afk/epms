@@ -53,12 +53,8 @@ export default function StrategyUpdate({ fiveYearPlans }) {
   const handleTabClick = (tab: "objective" | "keyResult" | "kpi") => {
       setSelectedTab(tab);
       const currentUrl = new URL(window.location.href);
-      const searchParams = new URLSearchParams(currentUrl.search);
-      searchParams.set('tab', tab);
-
-      router.replace(`${currentUrl.pathname}?${searchParams.toString()}`, {
-          preserveState: true,
-      });
+      currentUrl.searchParams.set('tab', tab);
+      window.history.replaceState(window.history.state, '', currentUrl.toString());
   };
 
   const handleDelete = (id: number) => {
@@ -408,7 +404,7 @@ export default function StrategyUpdate({ fiveYearPlans }) {
               <button
                 key={tab}
                 onClick={() => handleTabClick(tab)}
-                className={`px-6 py-3 text-sm font-medium border-b-2 transition-colors duration-200 
+                className={`px-6 py-3 text-sm font-medium border-b-2 transition-colors duration-200 cursor-pointer 
           ${selectedTab === tab
                     ? 'border-blue-600 text-blue-600 bg-blue-50'
                     : 'border-transparent text-gray-500 hover:text-blue-600 hover:bg-gray-50'
@@ -453,7 +449,16 @@ export default function StrategyUpdate({ fiveYearPlans }) {
                       {selectedPlan?.objectives?.map((obj: any) => (
                         <TableRow key={obj.id}>
                           <TableCell className="whitespace-pre-wrap break-words group">
-                            {truncateByWords(obj.objective, 5)}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedObjectiveId(obj.id);
+                                handleTabClick("keyResult");
+                              }}
+                              className="text-left hover:underline focus:outline-none cursor-pointer transition-colors duration-200"
+                            >
+                              {truncateByWords(obj.objective, 5)}
+                            </button>
                             <Button
                               variant="ghost"
                               size="sm"
@@ -490,7 +495,7 @@ export default function StrategyUpdate({ fiveYearPlans }) {
                                 <DropdownMenuItem
                                   onClick={() => {
                                     setSelectedObjectiveId(obj.id);
-                                    setSelectedTab("keyResult");
+                                    handleTabClick("keyResult");
                                   }}
                                 >
                                   View Key Results
@@ -598,7 +603,17 @@ export default function StrategyUpdate({ fiveYearPlans }) {
                         filteredKeyResults.map((kr: any) => (
                           <TableRow key={kr.id}>
                             <TableCell className="whitespace-pre-wrap break-words group">
-                              {truncateByWords(kr.key_result, 5)}
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedObjectiveId(kr.objective_id || "");
+                                  setSelectedKeyResultId(kr.id);
+                                  handleTabClick("kpi");
+                                }}
+                                className="text-left hover:underline focus:outline-none cursor-pointer transition-colors duration-200"
+                              >
+                                {truncateByWords(kr.key_result, 5)}
+                              </button>
                               <Button
                                 variant="ghost"
                                 size="sm"
@@ -636,7 +651,7 @@ export default function StrategyUpdate({ fiveYearPlans }) {
                                     onClick={() => {
                                       setSelectedKeyResultId(kr.id);
                                       setSelectedObjectiveId(kr.objective_id || ""); // Ensure objective is set
-                                      setSelectedTab("kpi");
+                                      handleTabClick("kpi");
                                     }}
                                   >
                                     View KPIs
@@ -783,7 +798,12 @@ export default function StrategyUpdate({ fiveYearPlans }) {
                         filteredKPIs.map((kpi: any) => (
                           <TableRow key={kpi.id}>
                             <TableCell className="whitespace-pre-wrap break-words group">
-                              {truncateByWords(kpi.kpi, 5)}
+                              <Link
+                                href={route('strategy-update.show', kpi.id)}
+                                className="text-left hover:underline focus:outline-none cursor-pointer transition-colors duration-200"
+                              >
+                                {truncateByWords(kpi.kpi, 5)}
+                              </Link>
                               <Button
                                 variant="ghost"
                                 size="sm"

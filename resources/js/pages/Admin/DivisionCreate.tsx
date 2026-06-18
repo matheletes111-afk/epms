@@ -82,9 +82,9 @@ export default function DivisionForm({ division, departments, authUserId }: { di
                                 <Label htmlFor="department_id">Select Department</Label>
                                 <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
-                                        <Button variant="outline" disabled={processing}>
+                                        <Button variant="outline" disabled={processing} className="w-full justify-between text-left">
                                             {departments.find(department => department.department_id === data.department_id)?.department_name || 'Department / Departmental Division'}
-                                            <ChevronDown className="h-4 w-4" />
+                                            <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0" />
                                         </Button>
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent>

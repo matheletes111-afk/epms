@@ -1,6 +1,6 @@
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
-import { Head, useForm } from '@inertiajs/react';
+import { Head, useForm, Link } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -174,7 +174,7 @@ export default function KeyresultCreate({
                                 <InputError message={errors.five_year_plan} />
                             </div>
 
-                            {/* Objective Dropdown */}
+                             {/* Objective Dropdown */}
                             <div className="grid gap-2">
                                 <Label htmlFor="objective_id">Select Objective</Label>
                                 <DropdownMenu>
@@ -182,27 +182,30 @@ export default function KeyresultCreate({
                                         <Button
                                             variant="outline"
                                             disabled={processing || isLoadingObjectives || !data.five_year_plan}
-                                            className="flex items-center justify-between"
+                                            className="flex items-center justify-between w-full"
                                         >
-                                            <span className="truncate">
+                                            <span className="truncate max-w-[320px] text-left">
                                                 {isLoadingObjectives ? 'Loading...' : (
                                                     filteredObjectives.find(obj => obj.id.toString() === data.objective_id?.toString())?.objective || 'Select an objective'
                                                 )}
                                             </span>
-                                            <ChevronDown className="h-4 w-4 ml-2" />
+                                            <ChevronDown className="h-4 w-4 ml-2 flex-shrink-0" />
                                         </Button>
                                     </DropdownMenuTrigger>
-                                    <DropdownMenuContent className="max-h-60 overflow-y-auto">
+                                    <DropdownMenuContent className="max-h-60 overflow-y-auto max-w-[400px] w-full">
                                         {filteredObjectives.length > 0 ? (
                                             filteredObjectives.map(obj => (
                                                 <DropdownMenuItem
                                                     key={obj.id}
                                                     onSelect={() => setData('objective_id', obj.id)}
-                                                    className="flex flex-col items-start"
+                                                    className="flex flex-col items-start cursor-pointer w-full"
+                                                    title={obj.objective}
                                                 >
-                                                    <span className="font-medium">{obj.objective}</span>
+                                                    <span className="font-medium text-left truncate w-full block">
+                                                        {obj.objective}
+                                                    </span>
                                                     {obj.objective_desc && (
-                                                        <span className="text-xs text-gray-500 truncate">
+                                                        <span className="text-xs text-gray-500 text-left truncate w-full block" title={obj.objective_desc}>
                                                             {obj.objective_desc}
                                                         </span>
                                                     )}
@@ -378,15 +381,12 @@ export default function KeyresultCreate({
                                     </Button>
                                 </div>
                                 <div className="w-1/2">
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        className="rounded-full text-xs py-1.5 h-8 w-full"
-                                        disabled={processing}
-                                        onClick={() => window.history.back()}
+                                    <Link
+                                        href={route('create-strategy-plan', { tab: 'keyResult' })}
+                                        className="inline-flex items-center justify-center rounded-full text-xs font-medium border border-input bg-background hover:bg-accent hover:text-accent-foreground h-8 w-full transition-colors duration-200"
                                     >
                                         Cancel
-                                    </Button>
+                                    </Link>
                                 </div>
                             </div>
                         </div>

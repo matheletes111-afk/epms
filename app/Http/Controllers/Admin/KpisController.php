@@ -78,7 +78,7 @@ class KpisController extends Controller
 
         Kpi::create($validatedData); // Uses mass assignment
 
-        return redirect()->route('create-strategy-plan')->with('success', 'KPI added successfully!');
+        return redirect()->route('create-strategy-plan', ['tab' => 'kpi'])->with('success', 'KPI added successfully!');
     }
 
     public function edit($id)
@@ -169,7 +169,7 @@ class KpisController extends Controller
 
         $kpi->update($validated);
 
-        return redirect()->route('create-strategy-plan')
+        return redirect()->route('create-strategy-plan', ['tab' => 'kpi'])
             ->with('success', 'KPIs updated successfully!');
     }
 
@@ -195,7 +195,7 @@ class KpisController extends Controller
 
         $kpi->delete();
 
-        return redirect()->route('create-strategy-plan')
+        return redirect()->route('create-strategy-plan', ['tab' => 'kpi'])
             ->with('success', 'KPIs deleted successfully.');
     }
 
