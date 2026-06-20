@@ -252,10 +252,10 @@ export default function PerformanceKpiForm({
   <div className="p-4 sm:p-6 md:p-10">
     <div className="flex justify-end mb-6">
       <Link
-        href={route('performance-kpis.index')}
+        href={route('performance.dashboard.index', { tab: 'kpis', planId: data.five_year_plan_id || undefined, fiscalYearId: data.fiscal_year_id || undefined, objectiveId: data.performance_objectives_id || undefined, keyResultId: data.performance_key_results_id || undefined })}
         className="text-sm text-blue-600 underline hover:text-blue-800"
       >
-        Back to Performance KPIs
+        Back to Performance Dashboard
       </Link>
     </div>
 
@@ -580,7 +580,7 @@ export default function PerformanceKpiForm({
           <Button type="submit" className="w-full sm:w-1/2" disabled={processing}>
             {processing ? (isEditing ? 'Updating...' : 'Creating...') : (isEditing ? 'Update KPI' : 'Create KPI')}
           </Button>
-          <Link href={route('performance.dashboard.index')} className="w-full sm:w-1/2">
+          <Link href={route('performance.dashboard.index', { tab: 'kpis', planId: data.five_year_plan_id || undefined, fiscalYearId: data.fiscal_year_id || undefined, objectiveId: data.performance_objectives_id || undefined, keyResultId: data.performance_key_results_id || undefined })} className="w-full sm:w-1/2">
             <Button type="button" variant="outline" className="w-full" disabled={processing}>
               Cancel
             </Button>

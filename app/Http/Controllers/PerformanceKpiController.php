@@ -136,8 +136,17 @@ class PerformanceKpiController extends Controller
             'created_on' => now(),
         ]);
 
-        return redirect()->route('performance.dashboard.index')
-            ->with('success', 'Performance KPI created successfully!');
+        $performanceKeyResult = PerformanceKeyresult::with('performanceObjective')->findOrFail($validated['performance_key_results_id']);
+
+        return redirect()->route('performance.dashboard.index', [
+            'tab' => 'kpis',
+            'planId' => $performanceKeyResult->performanceObjective->five_year_plan_id ?? null,
+            'fiscalYearId' => $performanceKeyResult->fiscal_year_id,
+            'departmentId' => $performanceKeyResult->performanceObjective->department_id ?? null,
+            'divisionId' => $performanceKeyResult->performanceObjective->division_id ?? null,
+            'objectiveId' => $performanceKeyResult->performance_objectives_id,
+            'keyResultId' => $performanceKeyResult->performance_key_results_id,
+        ])->with('success', 'Performance KPI created successfully!');
     }
 
     public function edit(PerformanceKpi $performanceKpi)
@@ -215,16 +224,41 @@ class PerformanceKpiController extends Controller
             'modified_on' => now(),
         ]);
 
-        return redirect()->route('performance.dashboard.index')
-            ->with('success', 'Performance KPI updated successfully!');
+        $performanceKeyResult = PerformanceKeyresult::with('performanceObjective')->findOrFail($validated['performance_key_results_id']);
+
+        return redirect()->route('performance.dashboard.index', [
+            'tab' => 'kpis',
+            'planId' => $performanceKeyResult->performanceObjective->five_year_plan_id ?? null,
+            'fiscalYearId' => $performanceKeyResult->fiscal_year_id,
+            'departmentId' => $performanceKeyResult->performanceObjective->department_id ?? null,
+            'divisionId' => $performanceKeyResult->performanceObjective->division_id ?? null,
+            'objectiveId' => $performanceKeyResult->performance_objectives_id,
+            'keyResultId' => $performanceKeyResult->performance_key_results_id,
+        ])->with('success', 'Performance KPI updated successfully!');
     }
 
     public function destroy(PerformanceKpi $performanceKpi)
     {
+        $performanceKeyResult = PerformanceKeyresult::with('performanceObjective')->findOrFail($performanceKpi->performance_key_results_id);
+        
+        $planId = $performanceKeyResult->performanceObjective->five_year_plan_id ?? null;
+        $fiscalYearId = $performanceKeyResult->fiscal_year_id;
+        $departmentId = $performanceKeyResult->performanceObjective->department_id ?? null;
+        $divisionId = $performanceKeyResult->performanceObjective->division_id ?? null;
+        $objectiveId = $performanceKeyResult->performance_objectives_id;
+        $keyResultId = $performanceKeyResult->performance_key_results_id;
+
         $performanceKpi->delete();
 
-        return redirect()->route('performance.dashboard.index')
-            ->with('success', 'Performance KPI deleted successfully!');
+        return redirect()->route('performance.dashboard.index', [
+            'tab' => 'kpis',
+            'planId' => $planId,
+            'fiscalYearId' => $fiscalYearId,
+            'departmentId' => $departmentId,
+            'divisionId' => $divisionId,
+            'objectiveId' => $objectiveId,
+            'keyResultId' => $keyResultId,
+        ])->with('success', 'Performance KPI deleted successfully!');
     }
 
     public function review(Request $request, PerformanceKpi $performanceKpi)

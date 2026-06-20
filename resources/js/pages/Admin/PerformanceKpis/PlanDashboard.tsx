@@ -645,7 +645,7 @@ export default function PlanDashboard() {
                     <>
                         {/* Tabs */}
                         <div className="flex border-b">
-                            {['objectives', 'keyresults', 'KPIs'].map((tab) => (
+                            {['objectives', 'keyresults', 'kpis'].map((tab) => (
                                 <button
                                     key={tab}
                                     onClick={() => handleTabChange(tab)}
@@ -656,7 +656,7 @@ export default function PlanDashboard() {
                                             : 'text-gray-500 hover:text-gray-700'
                                     } ${isLoading ? 'opacity-50' : ''}`}
                                 >
-                                    {tab.charAt(0).toUpperCase() + tab.slice(1)}
+                                    {tab === 'kpis' ? 'KPIs' : tab.charAt(0).toUpperCase() + tab.slice(1)}
                                 </button>
                             ))}
                         </div>

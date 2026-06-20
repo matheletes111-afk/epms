@@ -21,9 +21,9 @@ const breadcrumbs = [
 
 interface HRStrengthItem {
   id: number;
-  fiscalyear: { fiscal_year: string };
-  department: { department_name: string };
-  division: { division_name: string };
+  fiscalyear: { fiscal_year: string } | null;
+  department: { department_name: string } | null;
+  division: { division_name: string } | null;
   female_count: number;
   male_count: number;
   total_count: number;
@@ -86,9 +86,9 @@ export default function HRStrengthsIndex({ hrStrengths }: HRStrengthsIndexProps)
               ) : (
                 hrStrengths.map((strength: HRStrengthItem) => (
                   <tr key={strength.id} className="border-t hover:bg-gray-50">
-                    <td className="px-4 py-2">{strength.fiscalyear.fiscal_year}</td>
-                    <td className="px-4 py-2">{strength.department.department_name}</td>
-                    <td className="px-4 py-2">{strength.division.division_name}</td>
+                    <td className="px-4 py-2">{strength.fiscalyear?.fiscal_year || 'N/A'}</td>
+                    <td className="px-4 py-2">{strength.department?.department_name || 'N/A'}</td>
+                    <td className="px-4 py-2">{strength.division?.division_name || 'All Divisions'}</td>
                     <td className="px-4 py-2">{strength.female_count}</td>
                     <td className="px-4 py-2">{strength.male_count}</td>
                     <td className="px-4 py-2">{strength.total_count}</td>

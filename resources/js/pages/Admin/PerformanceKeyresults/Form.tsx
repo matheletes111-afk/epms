@@ -127,8 +127,8 @@ export default function PerformanceKeyresultForm({
             <Head title={isEditing ? 'Edit Performance Key Result' : 'Create Performance Key Result'} />
             <div className="p-4 sm:p-6 md:p-10">
                 <div className="flex justify-end mb-6">
-                    <Link href={route('performance-keyresults.index')} className="text-sm text-blue-600 underline hover:text-blue-800">
-                        Back to Performance Key Results
+                    <Link href={route('performance.dashboard.index', { tab: 'keyresults', planId: data.five_year_plan_id || undefined, fiscalYearId: data.fiscal_year_id || undefined, objectiveId: data.performance_objectives_id || undefined })} className="text-sm text-blue-600 underline hover:text-blue-800">
+                        Back to Performance Dashboard
                     </Link>
                 </div>
                 <div className="max-w-2xl mx-auto bg-white shadow-md rounded-2xl p-6 sm:p-8 space-y-6">
@@ -260,7 +260,7 @@ export default function PerformanceKeyresultForm({
                                     ? 'Update Key Result'
                                     : 'Create Key Result'}
                             </Button>
-                            <Link href={route('performance.dashboard.index')} className="w-full sm:w-1/2">
+                            <Link href={route('performance.dashboard.index', { tab: 'keyresults', planId: data.five_year_plan_id || undefined, fiscalYearId: data.fiscal_year_id || undefined, objectiveId: data.performance_objectives_id || undefined })} className="w-full sm:w-1/2">
                                 <Button type="button" variant="outline" className="w-full" disabled={processing}>
                                     Cancel
                                 </Button>

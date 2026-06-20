@@ -99,8 +99,14 @@ class PerformanceKeyresultController extends Controller
             'created_on' => now(),
         ]);
 
-        return redirect()->route('performance.dashboard.index')
-            ->with('success', 'Performance Key Result created successfully!');
+        return redirect()->route('performance.dashboard.index', [
+            'tab' => 'keyresults',
+            'planId' => $performanceObjective->five_year_plan_id,
+            'fiscalYearId' => $validated['fiscal_year_id'],
+            'departmentId' => $performanceObjective->department_id,
+            'divisionId' => $performanceObjective->division_id,
+            'objectiveId' => $performanceObjective->performance_objective_id,
+        ])->with('success', 'Performance Key Result created successfully!');
     }
 
     public function show(PerformanceKeyresult $performanceKeyresult)
@@ -155,7 +161,14 @@ class PerformanceKeyresultController extends Controller
                 'modified_on' => now(),
             ]);
 
-            return redirect()->route('performance.dashboard.index')->with('success', 'Performance Key Result updated successfully!');
+            return redirect()->route('performance.dashboard.index', [
+                'tab' => 'keyresults',
+                'planId' => $keyResult->performanceObjective->five_year_plan_id,
+                'fiscalYearId' => $keyResult->fiscal_year_id,
+                'departmentId' => $keyResult->performanceObjective->department_id,
+                'divisionId' => $keyResult->performanceObjective->division_id,
+                'objectiveId' => $keyResult->performance_objectives_id,
+            ])->with('success', 'Performance Key Result updated successfully!');
         }
        $performanceObjectiveData =  PerformanceObjective::where('strategy_key_results_id', $request->performance_objectives_id)
             ->where('five_year_plan_id', $request->five_year_plan_id)
@@ -177,16 +190,36 @@ class PerformanceKeyresultController extends Controller
 
         
 
-        return redirect()->route('performance.dashboard.index')
-            ->with('success', 'Performance Key Result updated successfully!');
+        return redirect()->route('performance.dashboard.index', [
+            'tab' => 'keyresults',
+            'planId' => $performanceObjectiveData->five_year_plan_id,
+            'fiscalYearId' => $keyResult->fiscal_year_id,
+            'departmentId' => $performanceObjectiveData->department_id,
+            'divisionId' => $performanceObjectiveData->division_id,
+            'objectiveId' => $keyResult->performance_objectives_id,
+        ])->with('success', 'Performance Key Result updated successfully!');
     }
 
 
 
     public function destroy(PerformanceKeyresult $performanceKeyresult)
     {
+        $performanceKeyresult->load('performanceObjective');
+        $planId = $performanceKeyresult->performanceObjective->five_year_plan_id ?? null;
+        $fiscalYearId = $performanceKeyresult->fiscal_year_id;
+        $departmentId = $performanceKeyresult->performanceObjective->department_id ?? null;
+        $divisionId = $performanceKeyresult->performanceObjective->division_id ?? null;
+        $objectiveId = $performanceKeyresult->performance_objectives_id;
+
         $performanceKeyresult->delete();
-        return redirect()->route('performance.dashboard.index')
-            ->with('success', 'Performance Key Result deleted successfully!');
+
+        return redirect()->route('performance.dashboard.index', [
+            'tab' => 'keyresults',
+            'planId' => $planId,
+            'fiscalYearId' => $fiscalYearId,
+            'departmentId' => $departmentId,
+            'divisionId' => $divisionId,
+            'objectiveId' => $objectiveId,
+        ])->with('success', 'Performance Key Result deleted successfully!');
     }
 }

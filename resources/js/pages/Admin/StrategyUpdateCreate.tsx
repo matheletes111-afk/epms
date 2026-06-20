@@ -1,13 +1,13 @@
 import { useState, useEffect } from 'react';
 import React from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
 import { Button } from '@/components/ui/button';
-import { Pencil, Plus, Trash, RefreshCw, Eye, X, MoreVertical } from "lucide-react";
+import { Pencil, Plus, Trash, RefreshCw, Eye, X, MoreVertical, ChevronDown } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -15,15 +15,30 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
+import InputError from '@/components/input-error';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 const breadcrumbs: BreadcrumbItem[] = [
   { title: 'Update Achievement', href: '/settings/appearance' },
 ];
 
-export default function StrategyUpdate({ fiveYearPlans }) {
-  const [selectedPlanId, setSelectedPlanId] = useState(
-    fiveYearPlans.length > 0 ? fiveYearPlans[0].five_year_plan_id : ""
-  );
+export default function StrategyUpdate({ 
+  fiveYearPlans: initialFiveYearPlans, 
+  fiveyearPlans,
+  objectives,
+  keyres,
+  kpi,
+  strategyUpdate,
+  kpiData
+}) {
+  const fiveYearPlans = initialFiveYearPlans || fiveyearPlans || [];
+  const [selectedPlanId, setSelectedPlanId] = useState(() => {
+    if (fiveYearPlans.length > 0) {
+      return fiveYearPlans[0].five_year_plan_id || fiveYearPlans[0].id || "";
+    }
+    return "";
+  });
   const [selectedTab, setSelectedTab] = useState(() => {
     const urlTab = new URLSearchParams(window.location.search).get('tab');
     if (urlTab === 'keyResult' || urlTab === 'kpi') {
@@ -40,7 +55,24 @@ export default function StrategyUpdate({ fiveYearPlans }) {
   const [showModal, setShowModal] = useState(false);
   const [selectedCell, setSelectedCell] = useState(null);
 
-  const selectedPlan = fiveYearPlans.find(plan => plan.five_year_plan_id == selectedPlanId);
+  const { data, setData, put, processing, errors } = useForm({
+    five_year_plan: kpiData?.five_year_plan || '',
+    objective_id: kpiData?.objective_id || '',
+    keyresult_id: kpiData?.keyresult_id || '',
+    kpi: kpiData?.kpi || '',
+    kpi_desc: kpiData?.kpi_desc || '',
+    weightage: kpiData?.weightage || '',
+    baseline: kpiData?.baseline || '',
+    baseline_year: kpiData?.baseline_year || '',
+    target: kpiData?.target || '',
+    target_year: kpiData?.target_year || '',
+    data_source: kpiData?.data_source || '',
+    achieved_value: strategyUpdate?.achieved_value || '',
+    update_remarks: strategyUpdate?.update_remarks || '',
+    achieved_status: strategyUpdate?.achieved_status || '',
+  });
+
+  const selectedPlan = fiveYearPlans.find(plan => (plan.five_year_plan_id || plan.id) == selectedPlanId);
 
   const statusClasses: Record<number, string> = {
     1: 'bg-green-100',
@@ -135,7 +167,7 @@ export default function StrategyUpdate({ fiveYearPlans }) {
     } else {
       // Reset to show all key results when no objective is selected
       if (selectedPlan) {
-        const allKeyResults = selectedPlan.objectives.flatMap(obj =>
+        const allKeyResults = (selectedPlan.objectives || []).flatMap(obj =>
           (obj.key_results || []).map(kr => ({ ...kr, objective_id: obj.id, objective_title: obj.objective }))
         );
         setFilteredKeyResults(allKeyResults);
@@ -182,7 +214,7 @@ export default function StrategyUpdate({ fiveYearPlans }) {
     } else {
       // Reset to show all KPIs when no key result is selected
       if (selectedPlan) {
-        const allKPIs = selectedPlan.objectives.flatMap(obj =>
+        const allKPIs = (selectedPlan.objectives || []).flatMap(obj =>
           (obj.key_results || []).flatMap(kr =>
             (kr.kpis || []).map(kpi => ({
               ...kpi,
@@ -210,12 +242,12 @@ export default function StrategyUpdate({ fiveYearPlans }) {
     setSelectedKeyResultId(""); // Reset key result filter when plan changes
 
     if (selectedPlan) {
-      const allKeyResults = selectedPlan.objectives.flatMap(obj =>
+      const allKeyResults = (selectedPlan.objectives || []).flatMap(obj =>
         (obj.key_results || []).map(kr => ({ ...kr, objective_id: obj.id, objective_title: obj.objective }))
       );
       setFilteredKeyResults(allKeyResults);
 
-      const allKPIs = selectedPlan.objectives.flatMap(obj =>
+      const allKPIs = (selectedPlan.objectives || []).flatMap(obj =>
         (obj.key_results || []).flatMap(kr =>
           (kr.kpis || []).map(kpi => ({
             ...kpi,
@@ -227,6 +259,234 @@ export default function StrategyUpdate({ fiveYearPlans }) {
       setFilteredKPIs(allKPIs);
     }
   }, [selectedPlan]);
+
+  if (kpiData) {
+    const FiveYearPlanList = fiveYearPlans;
+    
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        put(route('strategys.update', kpiData.id));
+    };
+
+    return (
+        <AppLayout>
+            <Head title="Update KPI Achievement" />
+            <div className="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
+                <div className="flex justify-end">
+                    <Link href={route('create-strategy-plan', { tab: 'kpi' })} className='text-indigo-500 underline'>Cancel</Link>
+                </div>
+                <div className="border-sidebar-border/70 dark:border-sidebar-border relative min-h-[100vh] flex-2 overflow-hidden rounded-xl border md:min-h-min bg-white shadow p-6">
+                    <h2 className="text-xl font-bold mb-6 text-gray-800 font-sans">Update KPI Achievement</h2>
+                    <form className="flex flex-col gap-6" onSubmit={handleSubmit}>
+                        
+                        {/* Five Year Plan & Objective */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="grid gap-2">
+                                <Label htmlFor="five_year_plan" className="text-gray-600 font-sans font-semibold">Five Year Plan</Label>
+                                <Input
+                                    id="five_year_plan"
+                                    type="text"
+                                    value={FiveYearPlanList.find(obj => String(obj.five_year_plan_id || obj.id) === String(data.five_year_plan))?.five_year_plan_name || 'N/A'}
+                                    disabled
+                                    className="bg-gray-50 cursor-not-allowed font-sans"
+                                />
+                            </div>
+                            <div className="grid gap-2">
+                                <Label htmlFor="objective" className="text-gray-600 font-sans font-semibold">Objective</Label>
+                                <Input
+                                    id="objective"
+                                    type="text"
+                                    value={
+                                        (objectives?.data || objectives || []).find((obj: any) => String(obj.id) === String(data.objective_id))?.objective ||
+                                        (objectives?.data || objectives || []).find((obj: any) => String(obj.id) === String(data.objective_id))?.objective_title || 'N/A'
+                                    }
+                                    disabled
+                                    className="bg-gray-50 cursor-not-allowed font-sans"
+                                />
+                            </div>
+                        </div>
+
+                        {/* Key Result */}
+                        <div className="grid grid-cols-1 gap-6">
+                            <div className="grid gap-2">
+                                <Label htmlFor="keyresult" className="text-gray-600 font-sans font-semibold">Key Result</Label>
+                                <Input
+                                    id="keyresult"
+                                    type="text"
+                                    value={(keyres?.data || keyres || []).find((obj: any) => String(obj.id) === String(data.keyresult_id))?.key_result || 'N/A'}
+                                    disabled
+                                    className="bg-gray-50 cursor-not-allowed font-sans"
+                                />
+                            </div>
+                        </div>
+
+                        {/* KPI & Description */}
+                        <div className="grid grid-cols-1 gap-6">
+                            <div className="grid gap-2">
+                                <Label htmlFor="kpi" className="text-gray-600 font-sans font-semibold">Key Performance Indicator</Label>
+                                <Input
+                                    id="kpi"
+                                    type="text"
+                                    value={data.kpi}
+                                    disabled
+                                    className="bg-gray-50 cursor-not-allowed font-sans"
+                                />
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="kpi_desc" className="text-gray-600 font-sans font-semibold">Key Performance Indicator Description</Label>
+                                <Input
+                                    id="kpi_desc"
+                                    type="text"
+                                    value={data.kpi_desc}
+                                    disabled
+                                    className="bg-gray-50 cursor-not-allowed font-sans"
+                                />
+                            </div>
+                        </div>
+
+                        {/* Weightage, Baseline & Baseline Year */}
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div className="grid gap-2">
+                                <Label htmlFor="weightage" className="text-gray-600 font-sans font-semibold">Weightage</Label>
+                                <Input
+                                    id="weightage"
+                                    type="text"
+                                    value={data.weightage}
+                                    disabled
+                                    className="bg-gray-50 cursor-not-allowed font-sans"
+                                />
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="baseline" className="text-gray-600 font-sans font-semibold">Baseline</Label>
+                                <Input
+                                    id="baseline"
+                                    type="text"
+                                    value={data.baseline}
+                                    disabled
+                                    className="bg-gray-50 cursor-not-allowed font-sans"
+                                />
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="baseline_year" className="text-gray-600 font-sans font-semibold">Baseline Year</Label>
+                                <Input
+                                    id="baseline_year"
+                                    type="text"
+                                    value={data.baseline_year}
+                                    disabled
+                                    className="bg-gray-50 cursor-not-allowed font-sans"
+                                />
+                            </div>
+                        </div>
+
+                        {/* Target, Target Year & Data Source */}
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div className="grid gap-2">
+                                <Label htmlFor="target" className="text-gray-600 font-sans font-semibold">Target</Label>
+                                <Input
+                                    id="target"
+                                    type="text"
+                                    value={data.target}
+                                    disabled
+                                    className="bg-gray-50 cursor-not-allowed font-sans"
+                                />
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="target_year" className="text-gray-600 font-sans font-semibold">Target Year</Label>
+                                <Input
+                                    id="target_year"
+                                    type="text"
+                                    value={data.target_year}
+                                    disabled
+                                    className="bg-gray-50 cursor-not-allowed font-sans"
+                                />
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="data_source" className="text-gray-600 font-sans font-semibold">Data Source</Label>
+                                <Input
+                                    id="data_source"
+                                    type="text"
+                                    value={data.data_source}
+                                    disabled
+                                    className="bg-gray-50 cursor-not-allowed font-sans"
+                                />
+                            </div>
+                        </div>
+
+                        {/* Editable Achievement Section */}
+                        <h3 className="text-lg font-semibold mt-4 text-blue-700 font-sans border-b pb-2">Achievement Details</h3>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div className="grid gap-2">
+                                <Label htmlFor="achieved_value" className="font-sans font-semibold text-gray-800">Achieved Value <span className="text-red-500">*</span></Label>
+                                <Input
+                                    id="achieved_value"
+                                    type="text"
+                                    required
+                                    value={data.achieved_value}
+                                    onChange={(e) => setData('achieved_value', e.target.value)}
+                                    placeholder="Enter Achieved Value"
+                                    disabled={processing}
+                                    className="font-sans"
+                                />
+                                <InputError message={errors.achieved_value} />
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="achieved_status" className="font-sans font-semibold text-gray-800">Achievement Status <span className="text-red-500">*</span></Label>
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                        <Button variant="outline" disabled={processing} className="flex items-center gap-2 justify-between w-full font-sans">
+                                            {['Select Achievement Status', 'Achieved', 'On Track', 'At Risk'][Number(data.achieved_status)] || 'Select Achievement Status'}
+                                            <ChevronDown className="h-4 w-4 text-gray-500" />
+                                        </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent className="w-56 font-sans">
+                                        <DropdownMenuItem onSelect={() => setData('achieved_status', '1')}>Achieved</DropdownMenuItem>
+                                        <DropdownMenuItem onSelect={() => setData('achieved_status', '2')}>On Track</DropdownMenuItem>
+                                        <DropdownMenuItem onSelect={() => setData('achieved_status', '3')}>At Risk</DropdownMenuItem>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+                                <InputError message={errors.achieved_status} />
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="update_remarks" className="font-sans font-semibold text-gray-800">Remarks <span className="text-red-500">*</span></Label>
+                                <Input
+                                    id="update_remarks"
+                                    type="text"
+                                    required
+                                    value={data.update_remarks}
+                                    onChange={(e) => setData('update_remarks', e.target.value)}
+                                    placeholder="Enter Remarks"
+                                    disabled={processing}
+                                    className="font-sans"
+                                />
+                                <InputError message={errors.update_remarks} />
+                            </div>
+                        </div>
+
+                        {/* Submit & Cancel Buttons */}
+                        <div className="flex gap-4 mt-6">
+                            <Button type="submit" className="w-1/2 bg-blue-600 hover:bg-blue-700 text-white font-sans font-medium h-11" disabled={processing}>
+                                {processing ? 'Updating...' : 'Update Achievement'}
+                            </Button>
+                            <Link
+                                href={route('create-strategy-plan', { tab: 'kpi' })}
+                                className="inline-flex items-center justify-center rounded-md text-sm font-sans font-medium border border-input bg-background hover:bg-accent hover:text-accent-foreground h-11 w-1/2 transition-colors duration-200"
+                            >
+                                Cancel
+                            </Link>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </AppLayout>
+    );
+  }
 
   return (
     <AppLayout>

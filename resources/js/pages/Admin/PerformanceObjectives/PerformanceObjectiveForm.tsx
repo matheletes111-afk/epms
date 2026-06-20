@@ -142,8 +142,8 @@ export default function PerformanceObjectiveForm({
             <Head title={isEditing ? 'Edit Performance Objective' : 'Create Performance Objective'} />
             <div className="flex h-full flex-col gap-4 rounded-xl p-4">
                 <div className="flex justify-end">
-                    <Link href={route('performance-objectives.index')} className="text-indigo-500 underline">
-                        Back to Performance Objectives
+                    <Link href={route('performance.dashboard.index', { tab: 'objectives', planId: data.five_year_plan_id || undefined, fiscalYearId: data.fiscal_year_id || undefined, departmentId: data.department_id || undefined, divisionId: data.division_id || undefined })} className="text-indigo-500 underline">
+                        Back to Performance Dashboard
                     </Link>
                 </div>
 
@@ -324,7 +324,7 @@ export default function PerformanceObjectiveForm({
                                 ? (isEditing ? 'Updating...' : 'Creating...')
                                 : (isEditing ? 'Update' : 'Create')}
                         </Button>
-                        <Link href={route('performance.dashboard.index')}>
+                        <Link href={route('performance.dashboard.index', { tab: 'objectives', planId: data.five_year_plan_id || undefined, fiscalYearId: data.fiscal_year_id || undefined, departmentId: data.department_id || undefined, divisionId: data.division_id || undefined })}>
                             <Button
                                 type="button"
                                 variant="outline"

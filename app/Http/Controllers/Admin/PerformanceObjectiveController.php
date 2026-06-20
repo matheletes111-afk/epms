@@ -210,8 +210,13 @@ class PerformanceObjectiveController extends Controller
             'updated_at' => now(), // Explicitly set updated_at
         ]);
 
-        return redirect()->route('performance.dashboard.index')
-            ->with('success', 'Performance Objective created successfully!');
+        return redirect()->route('performance.dashboard.index', [
+            'tab' => 'objectives',
+            'planId' => $performanceObjective->five_year_plan_id,
+            'fiscalYearId' => $performanceObjective->financial_year_id,
+            'departmentId' => $performanceObjective->department_id,
+            'divisionId' => $performanceObjective->division_id,
+        ])->with('success', 'Performance Objective created successfully!');
     }
     /**
      * Display the specified resource.
@@ -279,19 +284,31 @@ class PerformanceObjectiveController extends Controller
 
         $performanceObjective->update($validated);
 
-        return redirect()->route('performance.dashboard.index')
-            ->with('success', 'Performance Objective updated successfully!');
+        return redirect()->route('performance.dashboard.index', [
+            'tab' => 'objectives',
+            'planId' => $performanceObjective->five_year_plan_id,
+            'fiscalYearId' => $performanceObjective->financial_year_id,
+            'departmentId' => $performanceObjective->department_id,
+            'divisionId' => $performanceObjective->division_id,
+        ])->with('success', 'Performance Objective updated successfully!');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(PerformanceObjective $performanceObjective)
     {
+        $planId = $performanceObjective->five_year_plan_id;
+        $fiscalYearId = $performanceObjective->financial_year_id;
+        $departmentId = $performanceObjective->department_id;
+        $divisionId = $performanceObjective->division_id;
+
         $performanceObjective->delete();
 
-        return redirect()->route('performance.dashboard.objectives.index')
-            ->with('success', 'Performance Objective deleted successfully!');
+        return redirect()->route('performance.dashboard.index', [
+            'tab' => 'objectives',
+            'planId' => $planId,
+            'fiscalYearId' => $fiscalYearId,
+            'departmentId' => $departmentId,
+            'divisionId' => $divisionId,
+        ])->with('success', 'Performance Objective deleted successfully!');
     }
 
     public function approval($departmentId, $divisionId, Request $request)
